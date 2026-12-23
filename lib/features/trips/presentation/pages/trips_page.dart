@@ -64,7 +64,15 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         if (!didPop) controller.back();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.appTitle)),
+        appBar: AppBar(
+          title: Text(l10n.appTitle),
+          actions: [
+            TextButton(
+              onPressed: () => context.push(AppRoutes.bookings),
+              child: Text(l10n.myBookings),
+            ),
+          ],
+        ),
         body: routes.when(
           loading: () => const LoadingView(),
           error: (error, _) => Center(
