@@ -62,9 +62,9 @@ flutter run -d "iPhone 16"     # any simulator from `flutter devices`
 xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
 ```
 
-Without a Mac, the **iOS build** GitHub Actions workflow
-(`.github/workflows/ios-build.yml`) compiles it for the simulator on every PR and push
-to `main`. That proves it builds; it does not run it.
+Without a Mac, the **CI** GitHub Actions workflow (`.github/workflows/ci.yml`) compiles
+it for the simulator on every PR and push to `main`, next to format, analyze and tests on
+Linux. That proves it builds; it does not run it.
 
 ## Pull requests
 
