@@ -7,6 +7,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/deep_links.dart';
 import '../../../../core/utils/ist.dart';
+import '../../../../core/widgets/language_button.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/trips_providers.dart';
@@ -64,15 +65,7 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         if (!didPop) controller.back();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.appTitle),
-          actions: [
-            TextButton(
-              onPressed: () => context.push(AppRoutes.bookings),
-              child: Text(l10n.myBookings),
-            ),
-          ],
-        ),
+        appBar: AppBar(title: Text(l10n.appTitle)),
         body: routes.when(
           loading: () => const LoadingView(),
           error: (error, _) => Center(
@@ -83,6 +76,23 @@ class _TripsPageState extends ConsumerState<TripsPage> {
           ),
           data: (routes) => ListView(
             children: [
+              // In the page, not the app bar, so they wrap at large sizes.
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    const LanguageButton(),
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.bookings),
+                      icon: const Icon(Icons.confirmation_number_outlined),
+                      label: Text(l10n.myBookings),
+                    ),
+                  ],
+                ),
+              ),
               SelectionBar(
                 routes: routes,
                 routeId: selection.routeId,

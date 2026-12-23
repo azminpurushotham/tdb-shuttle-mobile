@@ -9,4 +9,5 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 abstract final class PrefKeys {
   static const routeId = 'selection.routeId';
   static const date = 'selection.date';
+  static const locale = 'app.locale';
 }

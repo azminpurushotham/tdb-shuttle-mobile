@@ -195,4 +195,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookingRetryHint =>
       'Your details are kept. Tap Book to try again – it will not book twice.';
+
+  @override
+  String get otherLanguageName => 'മലയാളം';
+
+  @override
+  String get switchLanguage => 'Switch language to Malayalam';
+
+  @override
+  String bookingConfirmedAnnouncement(String id, int seats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seats,
+      locale: localeName,
+      other: 'Booking confirmed. Booking $id, $seats seats.',
+      one: 'Booking confirmed. Booking $id, 1 seat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookingCancelledAnnouncement(String id) {
+    return 'Booking $id cancelled.';
+  }
+
+  @override
+  String dateChipSemantics(String label, String date) {
+    return '$label, $date';
+  }
 }

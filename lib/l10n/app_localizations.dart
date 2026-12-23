@@ -393,6 +393,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your details are kept. Tap Book to try again – it will not book twice.'**
   String get bookingRetryHint;
+
+  /// No description provided for @otherLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'മലയാളം'**
+  String get otherLanguageName;
+
+  /// No description provided for @switchLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language to Malayalam'**
+  String get switchLanguage;
+
+  /// No description provided for @bookingConfirmedAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'{seats, plural, =1{Booking confirmed. Booking {id}, 1 seat.} other{Booking confirmed. Booking {id}, {seats} seats.}}'**
+  String bookingConfirmedAnnouncement(String id, int seats);
+
+  /// No description provided for @bookingCancelledAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {id} cancelled.'**
+  String bookingCancelledAnnouncement(String id);
+
+  /// No description provided for @dateChipSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {date}'**
+  String dateChipSemantics(String label, String date);
 }
 
 class _AppLocalizationsDelegate

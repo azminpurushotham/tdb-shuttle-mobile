@@ -73,5 +73,25 @@
   "errorTripNotFound": "This bus is no longer in the timetable.",
   "errorInvalidRequest": "Please check the details and try again.",
   "tripNotBookable": "This bus cannot be booked.",
-  "bookingRetryHint": "Your details are kept. Tap Book to try again – it will not book twice."
+  "bookingRetryHint": "Your details are kept. Tap Book to try again – it will not book twice.",
+  "otherLanguageName": "മലയാളം",
+  "switchLanguage": "Switch language to Malayalam",
+  "bookingConfirmedAnnouncement": "{seats, plural, =1{Booking confirmed. Booking {id}, 1 seat.} other{Booking confirmed. Booking {id}, {seats} seats.}}",
+  "@bookingConfirmedAnnouncement": {
+    "placeholders": {
+      "id": {"type": "String"},
+      "seats": {"type": "int"}
+    }
+  },
+  "bookingCancelledAnnouncement": "Booking {id} cancelled.",
+  "@bookingCancelledAnnouncement": {
+    "placeholders": {"id": {"type": "String"}}
+  },
+  "dateChipSemantics": "{label}, {date}",
+  "@dateChipSemantics": {
+    "placeholders": {
+      "label": {"type": "String"},
+      "date": {"type": "String"}
+    }
+  }
 }
