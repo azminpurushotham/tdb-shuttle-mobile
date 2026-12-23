@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @nameInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Use letters only, at least 2.'**
+  /// **'Enter a name with at least 2 letters and up to 60 characters.'**
   String get nameInvalid;
 
   /// No description provided for @phoneInvalid.
@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @seatsInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter at least 1 seat.'**
+  /// **'Enter 1 or more seats without leading zeros.'**
   String get seatsInvalid;
 
   /// No description provided for @seatsTooManyLeft.

@@ -83,13 +83,14 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get nameInvalid =>
-      'അക്ഷരങ്ങൾ മാത്രം ഉപയോഗിക്കുക. കുറഞ്ഞത് 2 അക്ഷരങ്ങൾ വേണം.';
+      'പേരിൽ കുറഞ്ഞത് 2 അക്ഷരങ്ങൾ വേണം. പരമാവധി 60 അക്ഷരങ്ങൾ അനുവദിക്കും.';
 
   @override
   String get phoneInvalid => '10 അക്കമുള്ള ഇന്ത്യൻ മൊബൈൽ നമ്പർ നൽകുക.';
 
   @override
-  String get seatsInvalid => 'കുറഞ്ഞത് 1 സീറ്റ് തിരഞ്ഞെടുക്കുക.';
+  String get seatsInvalid =>
+      'സീറ്റുകളുടെ എണ്ണം 1 മുതൽ നൽകുക. ആദ്യം പൂജ്യം ചേർക്കരുത്.';
 
   @override
   String seatsTooManyLeft(int count) {

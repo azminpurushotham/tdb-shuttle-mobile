@@ -27,9 +27,9 @@
   "seatsLabel": "Number of seats",
   "bookButton": "Book",
   "nameRequired": "Enter the pilgrim's name.",
-  "nameInvalid": "Use letters only, at least 2.",
+  "nameInvalid": "Enter a name with at least 2 letters and up to 60 characters.",
   "phoneInvalid": "Enter a 10-digit Indian mobile number.",
-  "seatsInvalid": "Enter at least 1 seat.",
+  "seatsInvalid": "Enter 1 or more seats without leading zeros.",
   "seatsTooManyLeft": "{count, plural, =1{Only 1 seat left.} other{Only {count} seats left.}}",
   "@seatsTooManyLeft": {
     "placeholders": {"count": {"type": "int"}}
