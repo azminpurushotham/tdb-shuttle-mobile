@@ -8,6 +8,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/l10n/failure_messages.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../booking_validators.dart';
@@ -59,6 +60,18 @@ class _BookingPageState extends ConsumerState<BookingPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(bookingControllerProvider);
+    ref.listen(bookingControllerProvider, (previous, next) {
+      final booking = next.booking;
+      final failure = next.failure;
+      if (booking != null && previous?.booking == null) {
+        announce(
+          context,
+          l10n.bookingConfirmedAnnouncement(booking.id, booking.seats),
+        );
+      } else if (failure != null && previous?.submitting == true) {
+        announce(context, failureMessage(l10n, failure), assertive: true);
+      }
+    });
     final booking = state.booking;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.bookTitle)),
@@ -126,10 +139,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           ),
           if (failure != null) ...[
             const SizedBox(height: 16),
-            Text(
-              failureMessage(l10n, failure),
-              key: const Key('booking-error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                failureMessage(l10n, failure),
+                key: const Key('booking-error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ),
             if (failure is NetworkFailure) ...[
               const SizedBox(height: 4),
@@ -207,10 +223,19 @@ class _Confirmation extends StatelessWidget {
       children: [
         Icon(Icons.check_circle, size: 56, color: theme.colorScheme.primary),
         const SizedBox(height: 8),
-        Text(
-          l10n.bookingConfirmed,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineSmall,
+        // The form that had focus is gone; focus lands on the result.
+        Semantics(
+          container: true,
+          header: true,
+          child: Focus(
+            key: const Key('confirmation-heading'),
+            autofocus: true,
+            child: Text(
+              l10n.bookingConfirmed,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall,
+            ),
+          ),
         ),
         const SizedBox(height: 4),
         Text(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../api/models.dart';
 import '../../../../core/l10n/failure_messages.dart';
+import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/my_bookings_controller.dart';
@@ -35,8 +36,12 @@ class BookingCard extends ConsumerWidget {
     final failure = await ref
         .read(myBookingsProvider(phone).notifier)
         .cancel(row.booking.id);
-    if (failure != null && context.mounted) {
+    if (!context.mounted) return;
+    if (failure == null) {
+      announce(context, l10n.bookingCancelledAnnouncement(row.booking.id));
+    } else {
       final message = l10n.cancelFailed(failureMessage(l10n, failure));
+      announce(context, message, assertive: true);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     }
@@ -69,9 +74,12 @@ class BookingCard extends ConsumerWidget {
             ),
             if (row.pending) Text(l10n.cancelPending),
             if (row.failure case final failure?)
-              Text(
-                l10n.cancelFailed(failureMessage(l10n, failure)),
-                style: TextStyle(color: theme.colorScheme.error),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.cancelFailed(failureMessage(l10n, failure)),
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
               ),
             if (!cancelled)
               if (ref.watch(departedProvider(departure)))
