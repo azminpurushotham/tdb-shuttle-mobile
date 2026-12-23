@@ -303,6 +303,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bus cannot be booked.'**
   String get tripNotBookable;
+
+  /// No description provided for @bookingRetryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details are kept. Tap Book to try again – it will not book twice.'**
+  String get bookingRetryHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../api/api_exceptions.dart';
@@ -24,13 +26,42 @@ class BookingState {
   final Trip? freshTrip;
 }
 
+/// Makes idempotency keys: 128 random bits as hex.
+final idempotencyKeyProvider = Provider<String Function()>((ref) {
+  final random = Random.secure();
+  return () =>
+      [for (var i = 0; i < 16; i++) random.nextInt(256).toRadixString(16)]
+          .map((byte) => byte.padLeft(2, '0'))
+          .join();
+});
+
+/// Sends a booking at most once at a time, and makes a retry safe.
+///
+/// A failure may mean the server never saw the request or that it booked
+/// and the answer was lost. So a retry of the same details reuses the
+/// first attempt's idempotency key, and the server answers with the
+/// booking it already made. Changed details are a new booking: new key.
 class BookingController extends AutoDisposeNotifier<BookingState> {
+  /// The last unconfirmed request, key included.
+  BookingRequest? _pending;
+
   @override
   BookingState build() => const BookingState();
 
-  Future<void> submit(Trip trip, BookingRequest request) async {
+  Future<void> submit(Trip trip, BookingRequest details) async {
+    // Set before the first await, so a second tap in the same frame (before
+    // the disabled button rebuilds) is ignored here.
+    if (state.submitting || state.booking != null) return;
     state = BookingState(submitting: true, freshTrip: state.freshTrip);
+
+    final pending = _pending;
+    final request = pending != null && pending == details
+        ? pending
+        : details.withKey(ref.read(idempotencyKeyProvider)());
+    _pending = request;
+
     final result = await ref.read(bookingRepositoryProvider).book(request);
+    if (result.isRight()) _pending = null;
     state = await result.fold(
       (failure) async => BookingState(
         failure: failure,

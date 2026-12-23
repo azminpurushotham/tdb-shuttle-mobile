@@ -141,4 +141,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tripNotBookable => 'This bus cannot be booked.';
+
+  @override
+  String get bookingRetryHint =>
+      'Your details are kept. Tap Book to try again – it will not book twice.';
 }
