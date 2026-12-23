@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../api/models.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/l10n/failure_messages.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
@@ -130,6 +131,10 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               key: const Key('booking-error'),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
+            if (failure is NetworkFailure) ...[
+              const SizedBox(height: 4),
+              Text(l10n.bookingRetryHint),
+            ],
           ],
           if (!bookable) ...[
             const SizedBox(height: 16),

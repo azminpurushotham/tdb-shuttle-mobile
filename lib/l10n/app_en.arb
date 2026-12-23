@@ -71,5 +71,6 @@
   "errorNotEnoughSeats": "Not enough seats left. Choose fewer seats.",
   "errorTripNotFound": "This bus is no longer in the timetable.",
   "errorInvalidRequest": "Please check the details and try again.",
-  "tripNotBookable": "This bus cannot be booked."
+  "tripNotBookable": "This bus cannot be booked.",
+  "bookingRetryHint": "Your details are kept. Tap Book to try again – it will not book twice."
 }
