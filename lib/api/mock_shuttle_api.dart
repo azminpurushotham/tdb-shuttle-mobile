@@ -1,12 +1,26 @@
 import 'dart:math';
 
+import '../core/utils/ist.dart';
 import 'api_exceptions.dart';
 import 'models.dart';
 import 'shuttle_api.dart';
-import '../core/utils/ist.dart';
+
+/// Where a simulated failure happens.
+enum FailurePoint {
+  /// The request never reached the server; nothing changed.
+  beforeServer,
+
+  /// The server acted but the answer was lost; the caller still sees an
+  /// error. Only writes (create, cancel) can fail here.
+  afterServer,
+}
 
 /// In-memory [ShuttleApi]. Each call waits a random 200–1500 ms and fails
-/// with [ApiUnavailableException] at [failureRate] (default 20 %).
+/// with [ApiUnavailableException] at [failureRate] (default 20 %). For
+/// writes, half of those failures happen after the server has acted, as
+/// when a response is lost on a weak mobile network.
+///
+/// [createBooking] is idempotent on [BookingRequest.idempotencyKey].
 ///
 /// Seeds four routes with trips for today and the next six days (IST).
 /// Today's earlier trips have departed; some trips are full, and the
@@ -52,6 +66,15 @@ class MockShuttleApi implements ShuttleApi {
 
   final Map<String, Trip> _trips = {};
   final Map<String, Booking> _bookings = {};
+
+  /// Idempotency key → the request it was first used for and its booking.
+  final Map<String, (BookingRequest, String)> _byKey = {};
+
+  final List<FailurePoint> _scripted = [];
+
+  /// Makes the next write (create or cancel) fail at [point], whatever
+  /// [failureRate] says. For tests and demos.
+  void failNext(FailurePoint point) => _scripted.add(point);
   var _nextBookingNumber = 1;
 
   Duration _randomLatency() =>
@@ -90,11 +113,25 @@ class MockShuttleApi implements ShuttleApi {
     }
   }
 
-  Future<void> _network() async {
+  /// Latency, then maybe a failure before the server sees the call.
+  /// Returns whether the answer should be lost after the server acts.
+  Future<bool> _network({bool write = false}) async {
     await Future<void>.delayed(_latency());
-    if (_random.nextDouble() < failureRate) {
-      throw const ApiUnavailableException();
+    if (write && _scripted.isNotEmpty) {
+      if (_scripted.removeAt(0) == FailurePoint.beforeServer) {
+        throw const ApiUnavailableException();
+      }
+      return true;
     }
+    if (_random.nextDouble() >= failureRate) return false;
+    if (write && _random.nextBool()) return true;
+    throw const ApiUnavailableException();
+  }
+
+  /// Lost responses: the work is done, the caller gets an error anyway.
+  T _answer<T>(T result, {required bool lost}) {
+    if (lost) throw const ApiUnavailableException('Response lost');
+    return result;
   }
 
   @override
@@ -123,7 +160,23 @@ class MockShuttleApi implements ShuttleApi {
 
   @override
   Future<Booking> createBooking(BookingRequest request) async {
-    await _network();
+    final lost = await _network(write: true);
+    final key = request.idempotencyKey;
+    final earlier = key.isEmpty ? null : _byKey[key];
+    if (earlier != null) {
+      final (firstRequest, bookingId) = earlier;
+      if (firstRequest != request) {
+        throw const ApiException(
+          ApiException.idempotencyConflict,
+          'Key reused for a different booking',
+        );
+      }
+      final booking = _bookings[bookingId]!;
+      return _answer(
+        booking.copyWith(trip: _trips[booking.trip.id]),
+        lost: lost,
+      );
+    }
     final trip = _trips[request.tripId];
     if (trip == null) {
       throw ApiException(ApiException.tripNotFound, request.tripId);
@@ -153,7 +206,8 @@ class MockShuttleApi implements ShuttleApi {
       status: BookingStatus.confirmed,
     );
     _bookings[booking.id] = booking;
-    return booking;
+    if (key.isNotEmpty) _byKey[key] = (request, booking.id);
+    return _answer(booking, lost: lost);
   }
 
   @override
@@ -168,7 +222,7 @@ class MockShuttleApi implements ShuttleApi {
 
   @override
   Future<Booking> cancelBooking(String bookingId) async {
-    await _network();
+    final lost = await _network(write: true);
     final booking = _bookings[bookingId];
     if (booking == null) {
       throw ApiException(ApiException.bookingNotFound, bookingId);
@@ -189,6 +243,6 @@ class MockShuttleApi implements ShuttleApi {
       trip: released,
     );
     _bookings[bookingId] = cancelled;
-    return cancelled;
+    return _answer(cancelled, lost: lost);
   }
 }
