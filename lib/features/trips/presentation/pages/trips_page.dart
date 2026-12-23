@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/router/deep_links.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -12,39 +13,80 @@ import '../providers/trips_providers.dart';
 import '../widgets/selection_bar.dart';
 import '../widgets/trip_tile.dart';
 
-class TripsPage extends ConsumerWidget {
-  const TripsPage({super.key});
+class TripsPage extends ConsumerStatefulWidget {
+  const TripsPage({super.key, this.link});
+
+  /// Route and date from a deep link, applied once.
+  final TripLink? link;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TripsPage> createState() => _TripsPageState();
+}
+
+class _TripsPageState extends ConsumerState<TripsPage> {
+  @override
+  void initState() {
+    super.initState();
+    _openLink();
+  }
+
+  @override
+  void didUpdateWidget(TripsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.link != oldWidget.link) _openLink();
+  }
+
+  /// Providers cannot change while the tree builds, so the link is applied
+  /// after this frame, then dropped from the location so going back to
+  /// this page later does not re-apply it.
+  void _openLink() {
+    final link = widget.link;
+    if (link == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref
+          .read(tripSelectionProvider.notifier)
+          .openLink(link.routeId, link.date);
+      context.go(AppRoutes.trips);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final routes = ref.watch(routesProvider);
     final selection = ref.watch(tripSelectionProvider);
     final controller = ref.read(tripSelectionProvider.notifier);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: routes.when(
-        loading: () => const LoadingView(),
-        error: (error, _) => Center(
-          child: ErrorView(
-            failure: _asFailure(error),
-            onRetry: () => ref.invalidate(routesProvider),
-          ),
-        ),
-        data: (routes) => ListView(
-          children: [
-            SelectionBar(
-              routes: routes,
-              routeId: selection.routeId,
-              dates: ref.watch(selectableDatesProvider),
-              date: selection.date,
-              onRoute: controller.selectRoute,
-              onDate: controller.selectDate,
+    return PopScope(
+      canPop: !ref.watch(canGoBackInSelectionProvider),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.back();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.appTitle)),
+        body: routes.when(
+          loading: () => const LoadingView(),
+          error: (error, _) => Center(
+            child: ErrorView(
+              failure: _asFailure(error),
+              onRetry: () => ref.invalidate(routesProvider),
             ),
-            const Divider(height: 24),
-            _TripList(selection: selection),
-          ],
+          ),
+          data: (routes) => ListView(
+            children: [
+              SelectionBar(
+                routes: routes,
+                routeId: selection.routeId,
+                dates: ref.watch(selectableDatesProvider),
+                date: selection.date,
+                onRoute: controller.selectRoute,
+                onDate: controller.selectDate,
+              ),
+              const Divider(height: 24),
+              _TripList(selection: selection),
+            ],
+          ),
         ),
       ),
     );
