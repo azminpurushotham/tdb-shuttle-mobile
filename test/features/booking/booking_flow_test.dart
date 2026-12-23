@@ -31,6 +31,47 @@ Future<void> fillForm(WidgetTester tester, {required String seats}) async {
 }
 
 void main() {
+  testWidgets('limits names, mobile numbers and seat counts during entry', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openTomorrowsSixAm(tester);
+
+    String value(String key) => tester
+        .widget<EditableText>(
+          find.descendant(
+            of: find.byKey(Key(key)),
+            matching: find.byType(EditableText),
+          ),
+        )
+        .controller
+        .text;
+
+    await typeInto(tester, 'name-field', 'കു' * 61);
+    expect(value('name-field'), 'കു' * 60);
+    await typeInto(tester, 'name-field', "A. D’Souza-കുമാർ12!");
+    expect(value('name-field'), "A. D’Souza-കുമാർ");
+
+    await typeInto(tester, 'phone-field', '98765432109');
+    expect(value('phone-field'), isEmpty);
+    await typeInto(tester, 'phone-field', '+91 98765-43210');
+    expect(value('phone-field'), '9876543210');
+    await typeInto(tester, 'phone-field', '9876543210a');
+    expect(value('phone-field'), '9876543210');
+
+    await typeInto(tester, 'seats-field', '');
+    for (final invalid in ['123', '1.5', '-1', '2a']) {
+      await typeInto(tester, 'seats-field', invalid);
+      expect(value('seats-field'), isEmpty);
+    }
+    await typeInto(tester, 'seats-field', '11');
+    await tester.pumpAndSettle();
+    expect(find.text('Only 10 seats left.'), findsOneWidget);
+    await typeInto(tester, 'seats-field', '10');
+    await tapBook(tester);
+    expect(find.text('Booking confirmed'), findsOneWidget);
+  });
+
   testWidgets('booking 3 of 10 seats leaves 7', (tester) async {
     final api = instantApi();
     await pumpApp(tester, api: api);

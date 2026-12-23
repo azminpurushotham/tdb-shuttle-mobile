@@ -19,9 +19,16 @@ void main() {
     expect(BookingValidators.name(l10n, 'R2D2'), l10n.nameInvalid);
     expect(BookingValidators.name(l10n, 'Anu K.'), isNull);
     expect(BookingValidators.name(l10n, 'അനു'), isNull);
+    expect(BookingValidators.name(l10n, 'A.'), l10n.nameInvalid);
+    expect(BookingValidators.name(l10n, '--'), l10n.nameInvalid);
+    expect(BookingValidators.name(l10n, 'കു' * 60), isNull);
+    expect(BookingValidators.name(l10n, 'കു' * 61), l10n.nameInvalid);
   });
 
   test('seats must be 1..remaining and at most 10', () {
+    for (final value in ['01', '1.5', '-1', '+2', '0xA', '100']) {
+      expect(BookingValidators.seats(l10n, value, 10), l10n.seatsInvalid);
+    }
     expect(BookingValidators.seats(l10n, '0', 10), l10n.seatsInvalid);
     expect(BookingValidators.seats(l10n, '', 10), l10n.seatsInvalid);
     expect(BookingValidators.seats(l10n, '11', 10), l10n.seatsTooManyLeft(10));

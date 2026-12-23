@@ -88,6 +88,22 @@ Future<void> _confirm(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('lookup limits mobile input and strips the trunk prefix', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('My bookings'));
+    await tester.pumpAndSettle();
+    final field = find.byType(TextFormField);
+    await tester.enterText(field, '98765432101234');
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      isEmpty,
+    );
+    await tester.enterText(field, '09876543210');
+    expect(find.text('9876543210'), findsOneWidget);
+  });
+
   setUpAll(() => initializeDateFormatting('en'));
 
   test('UTC evening falls on the next IST date regardless of device zone', () {
