@@ -225,4 +225,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusUnverified => 'Status not confirmed';
+
+  @override
+  String get checkStatus => 'Check status';
+
+  @override
+  String bookingStillConfirmed(String id) {
+    return 'Booking $id is still confirmed.';
+  }
 }

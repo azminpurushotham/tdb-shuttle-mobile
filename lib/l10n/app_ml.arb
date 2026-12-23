@@ -55,5 +55,7 @@
   "bookingConfirmedAnnouncement": "{seats, plural, =1{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, 1 സീറ്റ്.} other{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, {seats} സീറ്റുകൾ.}}",
   "bookingCancelledAnnouncement": "ബുക്കിങ് {id} റദ്ദാക്കി.",
   "dateChipSemantics": "{label}, {date}",
-  "statusUnverified": "നില സ്ഥിരീകരിച്ചിട്ടില്ല"
+  "statusUnverified": "നില സ്ഥിരീകരിച്ചിട്ടില്ല",
+  "checkStatus": "നില പരിശോധിക്കുക",
+  "bookingStillConfirmed": "ബുക്കിങ് {id} ഇപ്പോഴും സ്ഥിരീകരിച്ചതാണ്."
 }

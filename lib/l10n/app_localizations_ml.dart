@@ -226,4 +226,12 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get statusUnverified => 'നില സ്ഥിരീകരിച്ചിട്ടില്ല';
+
+  @override
+  String get checkStatus => 'നില പരിശോധിക്കുക';
+
+  @override
+  String bookingStillConfirmed(String id) {
+    return 'ബുക്കിങ് $id ഇപ്പോഴും സ്ഥിരീകരിച്ചതാണ്.';
+  }
 }

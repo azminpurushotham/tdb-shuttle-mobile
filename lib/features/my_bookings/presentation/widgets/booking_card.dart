@@ -38,9 +38,30 @@ class BookingCard extends ConsumerWidget {
         .read(myBookingsProvider(phone).notifier)
         .cancel(row.booking.id);
     if (!context.mounted) return;
+    _speak(context, l10n, outcome);
+  }
+
+  Future<void> _verify(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final outcome = await ref
+        .read(myBookingsProvider(phone).notifier)
+        .verify(row.booking.id);
+    if (context.mounted) _speak(context, l10n, outcome);
+  }
+
+  void _speak(
+    BuildContext context,
+    AppLocalizations l10n,
+    CancelOutcome outcome,
+  ) {
+    if (outcome is StillConfirmed) {
+      announce(context, l10n.bookingStillConfirmed(row.booking.id));
+      return;
+    }
     final String? message = switch (outcome) {
       Cancelled() => null,
       CancelSkipped() => null,
+      StillConfirmed() => null,
       CancelRefused(:final failure) => _failureText(l10n, failure),
       CancelUnknown() => l10n.errorCancelOutcomeUnknown,
     };
@@ -96,7 +117,13 @@ class BookingCard extends ConsumerWidget {
                 _failureText(l10n, failure),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
-            if (!cancelled)
+            // A guessed status is checked, not acted on: no Cancel here.
+            if (row.unverified)
+              OutlinedButton(
+                onPressed: () => _verify(context, ref),
+                child: Text(l10n.checkStatus),
+              )
+            else if (!cancelled)
               if (ref.watch(departedProvider(departure)))
                 Text(l10n.cannotCancelDeparted)
               else

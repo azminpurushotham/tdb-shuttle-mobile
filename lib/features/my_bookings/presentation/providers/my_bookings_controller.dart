@@ -49,6 +49,13 @@ class CancelRefused extends CancelOutcome {
   final Failure failure;
 }
 
+/// A check found the booking still confirmed on the server.
+class StillConfirmed extends CancelOutcome {
+  const StillConfirmed(this.booking);
+
+  final Booking booking;
+}
+
 /// No answer and no way to check: the outcome is not known.
 class CancelUnknown extends CancelOutcome {
   const CancelUnknown();
@@ -74,7 +81,14 @@ class MyBookingsController
         row.booking.status == BookingStatus.cancelled) {
       return const CancelSkipped();
     }
-    final original = row.booking;
+    var original = row.booking;
+    // The status on screen is a guess after an unanswered cancel: ask the
+    // server first, never act on (or overwrite) the guess.
+    if (row.unverified) {
+      final checked = await verify(id);
+      if (checked is! StillConfirmed) return checked;
+      original = checked.booking;
+    }
     // The bus may have left while the confirmation dialog was open.
     if (original.trip.hasDeparted(ref.read(clockProvider)())) {
       const failure = ServerFailure(
@@ -130,6 +144,31 @@ class MyBookingsController
       link.close();
     }
   }
+
+  /// Re-reads [id] from the server and shows what it says, clearing an
+  /// unverified status. Without an answer the row stays unverified.
+  Future<CancelOutcome> verify(String id) async {
+    final server = await _serverCopy(id);
+    if (server == null) {
+      _replace(
+        BookingRow(
+          _row(id).booking,
+          unverified: true,
+          failure: const NetworkFailure(cancelOutcomeUnknown),
+        ),
+      );
+      return const CancelUnknown();
+    }
+    _replace(BookingRow(server));
+    if (server.status == BookingStatus.cancelled) {
+      ref.invalidate(tripsProvider);
+      return const Cancelled();
+    }
+    return StillConfirmed(server);
+  }
+
+  BookingRow _row(String id) =>
+      state.requireValue.firstWhere((row) => row.booking.id == id);
 
   /// The booking as the server has it now, or null when it cannot say.
   Future<Booking?> _serverCopy(String id) async {
