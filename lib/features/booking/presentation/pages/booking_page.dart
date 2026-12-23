@@ -34,11 +34,16 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     super.dispose();
   }
 
+  /// The latest known state of the trip.
+  Trip get _trip =>
+      ref.read(bookingControllerProvider).freshTrip ?? widget.trip;
+
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     ref
         .read(bookingControllerProvider.notifier)
         .submit(
+          _trip,
           BookingRequest(
             tripId: widget.trip.id,
             name: _name.text.trim(),
@@ -59,7 +64,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _TripSummary(trip: booking?.trip ?? widget.trip),
+            _TripSummary(trip: booking?.trip ?? state.freshTrip ?? widget.trip),
             const SizedBox(height: 16),
             if (booking != null)
               _Confirmation(booking: booking, onDone: () => context.pop())
@@ -73,7 +78,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
 
   Widget _form(AppLocalizations l10n, BookingState state) {
     final now = ref.watch(clockProvider)();
-    final bookable = widget.trip.isBookable(now);
+    final trip = state.freshTrip ?? widget.trip;
+    final bookable = trip.isBookable(now);
     final failure = state.failure;
     return Form(
       key: _formKey,
@@ -112,11 +118,8 @@ class _BookingPageState extends ConsumerState<BookingPage> {
             decoration: InputDecoration(labelText: l10n.seatsLabel),
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (value) => BookingValidators.seats(
-              l10n,
-              value,
-              widget.trip.remainingSeats,
-            ),
+            validator: (value) =>
+                BookingValidators.seats(l10n, value, trip.remainingSeats),
             onFieldSubmitted: (_) => _submit(),
           ),
           if (failure != null) ...[

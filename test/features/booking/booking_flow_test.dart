@@ -102,6 +102,27 @@ void main() {
     );
   });
 
+  testWidgets('seats sold at the counter meanwhile update the form', (
+    tester,
+  ) async {
+    await pumpApp(tester, api: _CounterSalesApi());
+    await openTomorrowsSixAm(tester);
+
+    await fillForm(tester, seats: '3');
+    await tester.tap(find.byKey(const Key('book-button')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Not enough seats left. Choose fewer seats.'),
+      findsOneWidget,
+    );
+    expect(find.text('2 of 40 seats left'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('book-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Only 2 seats left.'), findsOneWidget);
+  });
+
   testWidgets('a failed booking shows why and keeps the form', (tester) async {
     final api = _RefusingApi();
     await pumpApp(tester, api: api);
@@ -123,4 +144,28 @@ class _RefusingApi extends MockShuttleApi {
   @override
   Future<Booking> createBooking(BookingRequest request) async =>
       throw const ApiUnavailableException();
+}
+
+/// Counter sales take 8 of the 10 seats while the pilgrim fills the form.
+class _CounterSalesApi extends MockShuttleApi {
+  _CounterSalesApi()
+    : super(clock: testClock, failureRate: 0, latency: () => Duration.zero);
+
+  var _sold = false;
+
+  @override
+  Future<Booking> createBooking(BookingRequest request) async {
+    if (!_sold) {
+      _sold = true;
+      await super.createBooking(
+        BookingRequest(
+          tripId: request.tripId,
+          name: 'Counter',
+          phone: '9000000000',
+          seats: 8,
+        ),
+      );
+    }
+    return super.createBooking(request);
+  }
 }
