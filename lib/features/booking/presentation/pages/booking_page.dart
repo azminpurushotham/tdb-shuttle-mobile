@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../booking_input_formatters.dart';
 import '../booking_validators.dart';
 import '../providers/booking_controller.dart';
 
@@ -111,6 +111,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               controller: _name,
               enabled: !state.submitting,
               decoration: const InputDecoration(),
+              keyboardType: TextInputType.name,
+              inputFormatters: BookingInputFormatters.name,
+              autocorrect: false,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
@@ -126,6 +129,7 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               enabled: !state.submitting,
               decoration: const InputDecoration(prefixText: '+91 '),
               keyboardType: TextInputType.phone,
+              inputFormatters: [BookingInputFormatters.phone],
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.telephoneNumber],
               validator: (value) => BookingValidators.phone(l10n, value),
@@ -140,7 +144,9 @@ class _BookingPageState extends ConsumerState<BookingPage> {
               enabled: !state.submitting,
               decoration: const InputDecoration(),
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textInputAction: TextInputAction.done,
+              inputFormatters: [BookingInputFormatters.seats],
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) =>
                   BookingValidators.seats(l10n, value, trip.remainingSeats),
               onFieldSubmitted: (_) => _submit(),

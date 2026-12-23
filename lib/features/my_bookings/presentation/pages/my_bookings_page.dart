@@ -5,6 +5,7 @@ import '../../../../core/error/failures.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../booking/presentation/booking_input_formatters.dart';
 import '../../../booking/presentation/booking_validators.dart';
 import '../providers/my_bookings_controller.dart';
 import '../widgets/booking_card.dart';
@@ -59,6 +60,8 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
                     enabled: !pending,
                     decoration: const InputDecoration(),
                     keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.search,
+                    inputFormatters: [BookingInputFormatters.phone],
                     autofillHints: const [AutofillHints.telephoneNumber],
                     validator: (value) => BookingValidators.phone(l10n, value),
                     onChanged: (value) {
