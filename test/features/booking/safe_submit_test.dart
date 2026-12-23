@@ -26,6 +26,8 @@ void main() {
     await fillForm(tester, seats: '3');
 
     final book = find.byKey(const Key('book-button'));
+    await tester.ensureVisible(book);
+    await tester.pump();
     // Two taps in the same frame, then one more while the request is out.
     await tester.tap(book);
     await tester.tap(book, warnIfMissed: false);
@@ -50,7 +52,7 @@ void main() {
     await openTomorrowsSixAm(tester);
     await fillForm(tester, seats: '3');
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     // The server booked, but the app only saw an error.
@@ -60,7 +62,7 @@ void main() {
     expect(find.text('3'), findsOneWidget);
     expect(await bookingsOf(tester, api), hasLength(1));
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Booking confirmed'), findsOneWidget);
@@ -76,7 +78,7 @@ void main() {
     await pumpApp(tester, api: api);
     await openTomorrowsSixAm(tester);
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('booking-error')), findsOneWidget);
 
@@ -89,7 +91,7 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Booking confirmed'), findsOneWidget);
@@ -102,12 +104,12 @@ void main() {
     await openTomorrowsSixAm(tester);
     await fillForm(tester, seats: '3');
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('booking-error')), findsOneWidget);
     expect(await bookingsOf(tester, api), isEmpty);
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
     expect(find.text('Booking confirmed'), findsOneWidget);
     expect(await bookingsOf(tester, api), hasLength(1));

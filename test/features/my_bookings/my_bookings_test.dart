@@ -181,14 +181,59 @@ void main() {
     api.gate.complete();
     await tester.pumpAndSettle();
 
-    // Never shown as cancelled when nobody knows.
-    expect(find.text('Confirmed'), findsOneWidget);
+    // Neither outcome is claimed: not Cancelled, not Confirmed.
+    expect(find.text('Status not confirmed'), findsOneWidget);
+    expect(find.text('Confirmed'), findsNothing);
+    expect(find.text('Cancelled'), findsNothing);
+    expect(find.textContaining('Cancellation failed'), findsNothing);
     expect(
       find.textContaining(
         'could not confirm whether the booking was cancelled',
       ),
       findsWidgets,
     );
+    final spoken = tester.takeAnnouncements().map((a) => a.message);
+    expect(spoken, hasLength(1));
+    expect(spoken.single, startsWith('We could not confirm'));
+  });
+
+  testWidgets('bus departing while the dialog is open is not "cancelled"', (
+    tester,
+  ) async {
+    var now = testNow; // 10:15 IST; the bus leaves at 11:00.
+    final api = MockShuttleApi(
+      clock: () => now,
+      failureRate: 0,
+      latency: () => Duration.zero,
+    );
+    await tester.runAsync(
+      () => api.createBooking(
+        const BookingRequest(
+          tripId: 'NLK-PMB-2026-12-23-1100',
+          name: 'Anu',
+          phone: '9876543210',
+          seats: 1,
+        ),
+      ),
+    );
+    await pumpApp(tester, api: api, clock: () => now);
+    await tester.tap(find.text('My bookings'));
+    await tester.pumpAndSettle();
+    await _lookup(tester, '9876543210');
+
+    await tester.tap(find.text('Cancel booking'));
+    await tester.pumpAndSettle();
+    now = DateTime.utc(2026, 12, 23, 5, 30); // 11:00 IST: departed.
+    await tester.tap(find.widgetWithText(FilledButton, 'Cancel booking'));
+    await tester.pumpAndSettle();
+
+    final spoken = tester.takeAnnouncements().map((a) => a.message).toList();
+    expect(spoken, isNot(contains('Booking BK-00001 cancelled.')));
+    expect(spoken.single, contains('This bus has already departed.'));
+    expect(find.text('Cancelled'), findsNothing);
+    expect(find.text('Confirmed'), findsOneWidget);
+    final server = await tester.runAsync(() => api.getBookings('9876543210'));
+    expect(server!.single.status, BookingStatus.confirmed);
   });
 
   testWidgets('already_cancelled from the server shows Cancelled', (
@@ -247,7 +292,7 @@ void main() {
     await pumpApp(tester);
     await openTomorrowsSixAm(tester);
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
     await tester.tap(find.text('My bookings'));
     await tester.pumpAndSettle();

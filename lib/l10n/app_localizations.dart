@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_ml.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +93,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ml'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -393,6 +397,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your details are kept. Tap Book to try again – it will not book twice.'**
   String get bookingRetryHint;
+
+  /// No description provided for @otherLanguageName.
+  ///
+  /// In en, this message translates to:
+  /// **'മലയാളം'**
+  String get otherLanguageName;
+
+  /// No description provided for @switchLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch language to Malayalam'**
+  String get switchLanguage;
+
+  /// No description provided for @bookingConfirmedAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'{seats, plural, =1{Booking confirmed. Booking {id}, 1 seat.} other{Booking confirmed. Booking {id}, {seats} seats.}}'**
+  String bookingConfirmedAnnouncement(String id, int seats);
+
+  /// No description provided for @bookingCancelledAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {id} cancelled.'**
+  String bookingCancelledAnnouncement(String id);
+
+  /// No description provided for @dateChipSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {date}'**
+  String dateChipSemantics(String label, String date);
+
+  /// No description provided for @statusUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Status not confirmed'**
+  String get statusUnverified;
 }
 
 class _AppLocalizationsDelegate
@@ -406,7 +446,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en'].contains(locale.languageCode);
+      <String>['en', 'ml'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -417,6 +457,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'en':
       return AppLocalizationsEn();
+    case 'ml':
+      return AppLocalizationsMl();
   }
 
   throw FlutterError(

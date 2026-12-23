@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../api/models.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/l10n/failure_messages.dart';
+import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/my_bookings_controller.dart';
@@ -32,15 +34,31 @@ class BookingCard extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final failure = await ref
+    final outcome = await ref
         .read(myBookingsProvider(phone).notifier)
         .cancel(row.booking.id);
-    if (failure != null && context.mounted) {
-      final message = l10n.cancelFailed(failureMessage(l10n, failure));
+    if (!context.mounted) return;
+    final String? message = switch (outcome) {
+      Cancelled() => null,
+      CancelSkipped() => null,
+      CancelRefused(:final failure) => _failureText(l10n, failure),
+      CancelUnknown() => l10n.errorCancelOutcomeUnknown,
+    };
+    if (outcome is Cancelled) {
+      announce(context, l10n.bookingCancelledAnnouncement(row.booking.id));
+    } else if (message != null) {
+      announce(context, message, assertive: true);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     }
   }
+
+  /// "Cancellation failed. …" plus the reason, except an unknown outcome,
+  /// which must not claim it failed.
+  static String _failureText(AppLocalizations l10n, Failure failure) =>
+      failure is NetworkFailure && failure.message == cancelOutcomeUnknown
+      ? l10n.errorCancelOutcomeUnknown
+      : l10n.cancelFailed(failureMessage(l10n, failure));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,13 +82,18 @@ class BookingCard extends ConsumerWidget {
             Text(l10n.bookingSummary(booking.id, booking.seats)),
             const SizedBox(height: 8),
             Text(
-              cancelled ? l10n.cancelled : l10n.confirmed,
+              row.unverified
+                  ? l10n.statusUnverified
+                  : cancelled
+                  ? l10n.cancelled
+                  : l10n.confirmed,
               style: theme.textTheme.titleSmall,
             ),
             if (row.pending) Text(l10n.cancelPending),
             if (row.failure case final failure?)
+              // Announced when the cancel returns; no live region as well.
               Text(
-                l10n.cancelFailed(failureMessage(l10n, failure)),
+                _failureText(l10n, failure),
                 style: TextStyle(color: theme.colorScheme.error),
               ),
             if (!cancelled)

@@ -10,11 +10,48 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../trips/presentation/providers/trips_providers.dart';
 
 class BookingRow {
-  const BookingRow(this.booking, {this.pending = false, this.failure});
+  const BookingRow(
+    this.booking, {
+    this.pending = false,
+    this.failure,
+    this.unverified = false,
+  });
 
   final Booking booking;
   final bool pending;
   final Failure? failure;
+
+  /// A cancel got no answer and the re-check failed: the status shown may
+  /// be wrong until the list is refreshed.
+  final bool unverified;
+}
+
+/// What a cancel attempt ended as. Each one is told apart so the app
+/// never says "cancelled" for anything but a confirmed cancellation.
+sealed class CancelOutcome {
+  const CancelOutcome();
+}
+
+/// The server confirmed the booking is cancelled.
+class Cancelled extends CancelOutcome {
+  const Cancelled();
+}
+
+/// Nothing was sent (already in flight, already cancelled, or gone).
+class CancelSkipped extends CancelOutcome {
+  const CancelSkipped();
+}
+
+/// The booking is still confirmed, for [failure]'s reason.
+class CancelRefused extends CancelOutcome {
+  const CancelRefused(this.failure);
+
+  final Failure failure;
+}
+
+/// No answer and no way to check: the outcome is not known.
+class CancelUnknown extends CancelOutcome {
+  const CancelUnknown();
 }
 
 class MyBookingsController
@@ -30,13 +67,22 @@ class MyBookingsController
     );
   }
 
-  Future<Failure?> cancel(String id) async {
+  Future<CancelOutcome> cancel(String id) async {
     final row = state.valueOrNull?.where((r) => r.booking.id == id).firstOrNull;
-    if (row == null || row.pending) return null;
+    if (row == null ||
+        row.pending ||
+        row.booking.status == BookingStatus.cancelled) {
+      return const CancelSkipped();
+    }
     final original = row.booking;
-    if (original.status == BookingStatus.cancelled ||
-        original.trip.hasDeparted(ref.read(clockProvider)())) {
-      return null;
+    // The bus may have left while the confirmation dialog was open.
+    if (original.trip.hasDeparted(ref.read(clockProvider)())) {
+      const failure = ServerFailure(
+        'Trip departed',
+        code: ApiException.tripDeparted,
+      );
+      _replace(BookingRow(original, failure: failure));
+      return const CancelRefused(failure);
     }
 
     final link = ref.keepAlive();
@@ -64,15 +110,22 @@ class MyBookingsController
       if (settled != null && settled.status == BookingStatus.cancelled) {
         _replace(BookingRow(settled));
         ref.invalidate(tripsProvider);
-        return null;
+        return const Cancelled();
       }
-      // Still confirmed, or we could not find out: never show it as
-      // cancelled. An unknown outcome says so and asks for a refresh.
-      final shown = failure is NetworkFailure && settled == null
-          ? const NetworkFailure(cancelOutcomeUnknown)
-          : failure ?? const NetworkFailure();
-      _replace(BookingRow(settled ?? original, failure: shown));
-      return shown;
+      if (settled == null) {
+        // Never claim either outcome: mark the row unverified.
+        _replace(
+          BookingRow(
+            original,
+            unverified: true,
+            failure: const NetworkFailure(cancelOutcomeUnknown),
+          ),
+        );
+        return const CancelUnknown();
+      }
+      final refusal = failure ?? const NetworkFailure();
+      _replace(BookingRow(settled, failure: refusal));
+      return CancelRefused(refusal);
     } finally {
       link.close();
     }

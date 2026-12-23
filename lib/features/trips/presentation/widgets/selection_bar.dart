@@ -57,11 +57,20 @@ class SelectionBar extends StatelessWidget {
               for (final (index, day) in dates.indexed)
                 ChoiceChip(
                   key: Key('date-${Ist.isoDate(day)}'),
-                  label: Text(switch (index) {
-                    0 => l10n.today,
-                    1 => l10n.tomorrow,
-                    _ => Ist.shortDate(day, locale),
-                  }),
+                  // "Today" alone does not say which day it is.
+                  label: Text(
+                    switch (index) {
+                      0 => l10n.today,
+                      1 => l10n.tomorrow,
+                      _ => Ist.shortDate(day, locale),
+                    },
+                    semanticsLabel: index < 2
+                        ? l10n.dateChipSemantics(
+                            index == 0 ? l10n.today : l10n.tomorrow,
+                            Ist.date(day, locale),
+                          )
+                        : Ist.date(day, locale),
+                  ),
                   selected: Ist.sameDate(day, date),
                   onSelected: (_) => onDate(day),
                 ),
