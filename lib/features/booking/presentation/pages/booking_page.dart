@@ -7,6 +7,7 @@ import '../../../../api/models.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/l10n/failure_messages.dart';
 import '../../../../core/providers/core_providers.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/ist.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../booking_validators.dart';
@@ -218,6 +219,12 @@ class _Confirmation extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         FilledButton(onPressed: onDone, child: Text(l10n.done)),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () =>
+              context.pushReplacement(AppRoutes.bookings, extra: booking.phone),
+          child: Text(l10n.myBookings),
+        ),
       ],
     );
   }

@@ -262,6 +262,90 @@ abstract class AppLocalizations {
   /// **'{seats, plural, =1{Booking {id} · 1 seat} other{Booking {id} · {seats} seats}}'**
   String bookingSummary(String id, int seats);
 
+  /// No description provided for @myBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'My bookings'**
+  String get myBookings;
+
+  /// No description provided for @showBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show bookings'**
+  String get showBookings;
+
+  /// No description provided for @noBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookings for this number.'**
+  String get noBookings;
+
+  /// No description provided for @confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get confirmed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @cancelBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking'**
+  String get cancelBooking;
+
+  /// No description provided for @keepBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep booking'**
+  String get keepBooking;
+
+  /// No description provided for @cancelPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel booking {id} and release the seats?'**
+  String cancelPrompt(String id);
+
+  /// No description provided for @cancelPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for confirmation…'**
+  String get cancelPending;
+
+  /// No description provided for @cancelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation failed. {reason}'**
+  String cancelFailed(String reason);
+
+  /// No description provided for @cannotCancelDeparted.
+  ///
+  /// In en, this message translates to:
+  /// **'This bus has departed. The booking cannot be cancelled.'**
+  String get cannotCancelDeparted;
+
+  /// No description provided for @errorAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking was already cancelled. Refresh your bookings.'**
+  String get errorAlreadyCancelled;
+
+  /// No description provided for @errorBookingNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking not found. Refresh your bookings.'**
+  String get errorBookingNotFound;
+
+  /// No description provided for @errorCancelOutcomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm whether the booking was cancelled. Tap Show bookings to check.'**
+  String get errorCancelOutcomeUnknown;
+
   /// No description provided for @done.
   ///
   /// In en, this message translates to:

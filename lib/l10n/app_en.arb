@@ -46,6 +46,26 @@
       "seats": {"type": "int"}
     }
   },
+  "myBookings": "My bookings",
+  "showBookings": "Show bookings",
+  "noBookings": "No bookings for this number.",
+  "confirmed": "Confirmed",
+  "cancelled": "Cancelled",
+  "cancelBooking": "Cancel booking",
+  "keepBooking": "Keep booking",
+  "cancelPrompt": "Cancel booking {id} and release the seats?",
+  "@cancelPrompt": {
+    "placeholders": {"id": {"type": "String"}}
+  },
+  "cancelPending": "Waiting for confirmation…",
+  "cancelFailed": "Cancellation failed. {reason}",
+  "@cancelFailed": {
+    "placeholders": {"reason": {"type": "String"}}
+  },
+  "cannotCancelDeparted": "This bus has departed. The booking cannot be cancelled.",
+  "errorAlreadyCancelled": "This booking was already cancelled. Refresh your bookings.",
+  "errorBookingNotFound": "Booking not found. Refresh your bookings.",
+  "errorCancelOutcomeUnknown": "We could not confirm whether the booking was cancelled. Tap Show bookings to check.",
   "done": "Done",
   "bookingFailed": "Booking failed",
   "errorTripDeparted": "This bus has already departed.",
