@@ -12,6 +12,7 @@ class ApiException implements Exception {
   static const invalidRequest = 'invalid_request';
   static const bookingNotFound = 'booking_not_found';
   static const alreadyCancelled = 'already_cancelled';
+  static const idempotencyConflict = 'idempotency_conflict';
 
   @override
   String toString() => 'ApiException($code): $message';

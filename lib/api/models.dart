@@ -56,6 +56,7 @@ class BookingRequest extends Equatable {
     required this.name,
     required this.phone,
     required this.seats,
+    this.idempotencyKey = '',
   });
 
   final String tripId;
@@ -65,6 +66,19 @@ class BookingRequest extends Equatable {
   final String phone;
   final int seats;
 
+  /// Same key = same booking. A retry that reuses it gets the booking the
+  /// server already made instead of a second one. Empty means no dedup.
+  final String idempotencyKey;
+
+  BookingRequest withKey(String key) => BookingRequest(
+    tripId: tripId,
+    name: name,
+    phone: phone,
+    seats: seats,
+    idempotencyKey: key,
+  );
+
+  /// Equality ignores the key: it compares what is being booked.
   @override
   List<Object?> get props => [tripId, name, phone, seats];
 }
