@@ -74,12 +74,10 @@ class BookingCard extends ConsumerWidget {
             ),
             if (row.pending) Text(l10n.cancelPending),
             if (row.failure case final failure?)
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  l10n.cancelFailed(failureMessage(l10n, failure)),
-                  style: TextStyle(color: theme.colorScheme.error),
-                ),
+              // Announced when the cancel returns; no live region as well.
+              Text(
+                l10n.cancelFailed(failureMessage(l10n, failure)),
+                style: TextStyle(color: theme.colorScheme.error),
               ),
             if (!cancelled)
               if (ref.watch(departedProvider(departure)))

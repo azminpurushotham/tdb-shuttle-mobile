@@ -139,13 +139,12 @@ class _BookingPageState extends ConsumerState<BookingPage> {
           ),
           if (failure != null) ...[
             const SizedBox(height: 16),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                failureMessage(l10n, failure),
-                key: const Key('booking-error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            // Read out by announce() in the listener above; not also a live
+            // region, or TalkBack says it twice.
+            Text(
+              failureMessage(l10n, failure),
+              key: const Key('booking-error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
             if (failure is NetworkFailure) ...[
               const SizedBox(height: 4),

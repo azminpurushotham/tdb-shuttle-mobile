@@ -93,9 +93,10 @@ void main() {
     expect(announced, hasLength(1));
     expect(announced.single.message, contains('Could not reach'));
     expect(announced.single.assertiveness, Assertiveness.assertive);
+    // Exactly one channel reads the error: no live region repeats it.
     expect(
       tester.getSemantics(find.byKey(const Key('booking-error'))),
-      isSemantics(isLiveRegion: true),
+      isSemantics(isLiveRegion: false),
     );
     semantics.dispose();
   });
