@@ -65,6 +65,7 @@
   "cannotCancelDeparted": "This bus has departed. The booking cannot be cancelled.",
   "errorAlreadyCancelled": "This booking was already cancelled. Refresh your bookings.",
   "errorBookingNotFound": "Booking not found. Refresh your bookings.",
+  "errorCancelOutcomeUnknown": "We could not confirm whether the booking was cancelled. Tap Show bookings to check.",
   "done": "Done",
   "bookingFailed": "Booking failed",
   "errorTripDeparted": "This bus has already departed.",

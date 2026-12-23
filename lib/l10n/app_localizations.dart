@@ -340,6 +340,12 @@ abstract class AppLocalizations {
   /// **'Booking not found. Refresh your bookings.'**
   String get errorBookingNotFound;
 
+  /// No description provided for @errorCancelOutcomeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm whether the booking was cancelled. Tap Show bookings to check.'**
+  String get errorCancelOutcomeUnknown;
+
   /// No description provided for @done.
   ///
   /// In en, this message translates to:

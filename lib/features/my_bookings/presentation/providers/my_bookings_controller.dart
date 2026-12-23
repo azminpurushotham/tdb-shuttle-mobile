@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../api/api_exceptions.dart';
 import '../../../../api/models.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/l10n/failure_messages.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../trips/presentation/providers/trips_providers.dart';
 
@@ -45,21 +47,44 @@ class MyBookingsController
           pending: true,
         ),
       );
-      final result = await ref.read(myBookingsRepositoryProvider).cancel(id);
-      return result.fold<Failure?>(
-        (failure) {
-          _replace(BookingRow(original, failure: failure));
-          return failure;
-        },
-        (booking) {
-          _replace(BookingRow(booking));
-          ref.invalidate(tripsProvider);
-          return null;
-        },
-      );
+      final repository = ref.read(myBookingsRepositoryProvider);
+      final result = await repository.cancel(id);
+      final failure = result.fold<Failure?>((failure) => failure, (_) => null);
+      final Booking? settled = switch (failure) {
+        null => result.getOrElse(() => original),
+        // The server says it is already cancelled: it is.
+        ServerFailure(code: ApiException.alreadyCancelled) =>
+          await _serverCopy(id) ??
+              original.copyWith(status: BookingStatus.cancelled),
+        // No answer: the cancel may have happened. Ask the server.
+        NetworkFailure() => await _serverCopy(id),
+        ServerFailure() => original,
+      };
+
+      if (settled != null && settled.status == BookingStatus.cancelled) {
+        _replace(BookingRow(settled));
+        ref.invalidate(tripsProvider);
+        return null;
+      }
+      // Still confirmed, or we could not find out: never show it as
+      // cancelled. An unknown outcome says so and asks for a refresh.
+      final shown = failure is NetworkFailure && settled == null
+          ? const NetworkFailure(cancelOutcomeUnknown)
+          : failure ?? const NetworkFailure();
+      _replace(BookingRow(settled ?? original, failure: shown));
+      return shown;
     } finally {
       link.close();
     }
+  }
+
+  /// The booking as the server has it now, or null when it cannot say.
+  Future<Booking?> _serverCopy(String id) async {
+    final result = await ref.read(myBookingsRepositoryProvider).bookings(arg);
+    return result.fold(
+      (_) => null,
+      (bookings) => bookings.where((b) => b.id == id).firstOrNull,
+    );
   }
 
   // Other rows may have changed while this cancellation was pending.

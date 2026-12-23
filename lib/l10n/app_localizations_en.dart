@@ -167,6 +167,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Booking not found. Refresh your bookings.';
 
   @override
+  String get errorCancelOutcomeUnknown =>
+      'We could not confirm whether the booking was cancelled. Tap Show bookings to check.';
+
+  @override
   String get done => 'Done';
 
   @override
