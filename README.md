@@ -60,6 +60,7 @@ The `\&` keeps the device shell from splitting the command at `&`.
 | P3: Safe submit | [#4](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/4) |
 | P4: My bookings and cancellation | [#3](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/3) |
 | P5: Accessibility and Malayalam | [#5](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/5) |
+| P5 follow-up: unverified cancellations, screen names | [#6](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/6) |
 
 P4 was opened (#3) before P3 (#4) because the two were built in parallel. They were merged in
 order: P3 first, then P4 after `main` was merged into it.
