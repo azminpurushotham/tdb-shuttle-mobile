@@ -69,6 +69,33 @@ void main() {
     expect(bookings.single.trip.remainingSeats, 7);
   });
 
+  testWidgets('retry after leaving and reopening the form books once', (
+    tester,
+  ) async {
+    final api = instantApi()..failNext(FailurePoint.afterServer);
+    await pumpApp(tester, api: api);
+    await openTomorrowsSixAm(tester);
+    await fillForm(tester, seats: '3');
+    await tester.tap(find.byKey(const Key('book-button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('booking-error')), findsOneWidget);
+
+    // Back to the list (it now shows 7 left), then the same bus again.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('trip-$tripId'));
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    await fillForm(tester, seats: '3');
+    await tester.tap(find.byKey(const Key('book-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Booking confirmed'), findsOneWidget);
+    expect(await bookingsOf(tester, api), hasLength(1));
+  });
+
   testWidgets('request that never arrived: retry books once', (tester) async {
     final api = instantApi()..failNext(FailurePoint.beforeServer);
     await pumpApp(tester, api: api);

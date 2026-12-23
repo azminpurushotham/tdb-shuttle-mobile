@@ -35,6 +35,15 @@ final idempotencyKeyProvider = Provider<String Function()>((ref) {
           .join();
 });
 
+/// Idempotency keys of bookings sent but not confirmed, by their details.
+///
+/// App-wide rather than per page: a pilgrim who leaves the form after a
+/// lost response and books the same details again must reuse the key.
+/// Kept in memory only, so it does not survive the app being killed.
+final unconfirmedBookingKeysProvider = Provider<Map<BookingRequest, String>>(
+  (ref) => {},
+);
+
 /// Sends a booking at most once at a time, and makes a retry safe.
 ///
 /// A failure may mean the server never saw the request or that it booked
@@ -42,11 +51,13 @@ final idempotencyKeyProvider = Provider<String Function()>((ref) {
 /// first attempt's idempotency key, and the server answers with the
 /// booking it already made. Changed details are a new booking: new key.
 class BookingController extends AutoDisposeNotifier<BookingState> {
-  /// The last unconfirmed request, key included.
-  BookingRequest? _pending;
+  var _disposed = false;
 
   @override
-  BookingState build() => const BookingState();
+  BookingState build() {
+    ref.onDispose(() => _disposed = true);
+    return const BookingState();
+  }
 
   Future<void> submit(Trip trip, BookingRequest details) async {
     // Set before the first await, so a second tap in the same frame (before
@@ -54,15 +65,23 @@ class BookingController extends AutoDisposeNotifier<BookingState> {
     if (state.submitting || state.booking != null) return;
     state = BookingState(submitting: true, freshTrip: state.freshTrip);
 
-    final pending = _pending;
-    final request = pending != null && pending == details
-        ? pending
-        : details.withKey(ref.read(idempotencyKeyProvider)());
-    _pending = request;
+    // BookingRequest equality ignores the key, so this finds an earlier
+    // unconfirmed attempt with the same details.
+    final unconfirmed = ref.read(unconfirmedBookingKeysProvider);
+    final key = unconfirmed.putIfAbsent(
+      details,
+      () => ref.read(idempotencyKeyProvider)(),
+    );
+    final request = details.withKey(key);
 
-    final result = await ref.read(bookingRepositoryProvider).book(request);
-    if (result.isRight()) _pending = null;
-    state = await result.fold(
+    final repository = ref.read(bookingRepositoryProvider);
+    final result = await repository.book(request);
+    if (result.isRight()) unconfirmed.remove(details);
+    // Seat counts changed (or someone else took them): reload the lists.
+    ref.invalidate(tripsProvider);
+    // The pilgrim left the page meanwhile; the key is kept for next time.
+    if (_disposed) return;
+    final next = await result.fold(
       (failure) async => BookingState(
         failure: failure,
         freshTrip: failure.code == ApiException.notEnoughSeats
@@ -71,8 +90,7 @@ class BookingController extends AutoDisposeNotifier<BookingState> {
       ),
       (booking) async => BookingState(booking: booking),
     );
-    // Seat counts changed (or someone else took them): reload the lists.
-    ref.invalidate(tripsProvider);
+    if (!_disposed) state = next;
   }
 
   Future<Trip?> _reload(Trip trip) async {
