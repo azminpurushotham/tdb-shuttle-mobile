@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bookingapp/api/api_exceptions.dart';
 import 'package:bookingapp/api/mock_shuttle_api.dart';
 import 'package:bookingapp/api/models.dart';
 import 'package:bookingapp/core/utils/ist.dart';
@@ -22,6 +23,26 @@ class _GatedApi extends MockShuttleApi {
     calls++;
     await gate.future;
     return super.cancelBooking(bookingId);
+  }
+
+  /// Cancels without the gate, as another channel (a counter) would.
+  Future<Booking> cancelDirectly(String id) => super.cancelBooking(id);
+}
+
+/// Loses the cancel response, then cannot answer the re-check either.
+class _BlindApi extends _GatedApi {
+  var blind = false;
+
+  @override
+  Future<Booking> cancelBooking(String bookingId) {
+    if (blind) failNext(FailurePoint.afterServer);
+    return super.cancelBooking(bookingId);
+  }
+
+  @override
+  Future<List<Booking>> getBookings(String phone) {
+    if (blind) throw const ApiUnavailableException();
+    return super.getBookings(phone);
   }
 }
 
@@ -107,11 +128,12 @@ void main() {
   testWidgets(
     'failed cancellation restores Confirmed and keeps an inline error',
     (tester) async {
+      // The request never reaches the server: nothing was cancelled.
       final api = _GatedApi();
       await _open(tester, api);
+      api.failNext(FailurePoint.beforeServer);
       await _confirm(tester);
       expect(find.text('Cancelled'), findsOneWidget);
-      api.failureRate = 1;
       api.gate.complete();
       await tester.pumpAndSettle();
 
@@ -122,12 +144,70 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Cancellation failed.'), findsOneWidget);
 
-      api.failureRate = 0;
       await _confirm(tester);
       expect(find.text('Cancelled'), findsOneWidget);
       expect(find.textContaining('Cancellation failed.'), findsNothing);
     },
   );
+
+  testWidgets('lost cancel response keeps Cancelled after asking the server', (
+    tester,
+  ) async {
+    // The server cancels, but its answer is lost on the way back.
+    final api = _GatedApi();
+    await _open(tester, api);
+    api.failNext(FailurePoint.afterServer);
+    await _confirm(tester);
+    expect(find.text('Cancelled'), findsOneWidget);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('Confirmed'), findsNothing);
+    expect(find.textContaining('Cancellation failed.'), findsNothing);
+    expect(find.byType(SnackBar), findsNothing);
+    final bookings = await tester.runAsync(() => api.getBookings('9876543210'));
+    expect(bookings!.single.status, BookingStatus.cancelled);
+    expect(bookings.single.trip.remainingSeats, 10);
+  });
+
+  testWidgets('lost response and failed re-check says the outcome is unknown', (
+    tester,
+  ) async {
+    final api = _BlindApi();
+    await _open(tester, api);
+    api.blind = true;
+    await _confirm(tester);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    // Never shown as cancelled when nobody knows.
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'could not confirm whether the booking was cancelled',
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('already_cancelled from the server shows Cancelled', (
+    tester,
+  ) async {
+    final api = _GatedApi();
+    await _open(tester, api);
+    // Cancelled elsewhere (e.g. at a counter) after the list was loaded.
+    final booking = (await tester.runAsync(
+      () => api.getBookings('9876543210'),
+    ))!.single;
+    await tester.runAsync(() => api.cancelDirectly(booking.id));
+    await _confirm(tester);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.textContaining('Cancellation failed.'), findsNothing);
+  });
 
   testWidgets('departed booking explains why there is no cancel action', (
     tester,
