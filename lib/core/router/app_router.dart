@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../api/models.dart';
 import '../../features/booking/presentation/pages/booking_page.dart';
 import '../../features/trips/presentation/pages/trips_page.dart';
+import 'deep_links.dart';
 
 abstract final class AppRoutes {
   static const trips = '/trips';
@@ -13,11 +14,12 @@ abstract final class AppRoutes {
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.trips,
+    redirect: (_, state) => DeepLinks.normalise(state.uri),
     routes: [
       GoRoute(path: '/', redirect: (_, _) => AppRoutes.trips),
       GoRoute(
         path: AppRoutes.trips,
-        builder: (_, _) => const TripsPage(),
+        builder: (_, state) => TripsPage(link: DeepLinks.read(state.uri)),
         routes: [
           GoRoute(
             path: 'book',
