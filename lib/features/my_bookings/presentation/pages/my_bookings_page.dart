@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../booking/presentation/booking_validators.dart';
@@ -42,25 +43,30 @@ class _MyBookingsPageState extends ConsumerState<MyBookingsPage> {
     return PopScope(
       canPop: !pending,
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.myBookings)),
+        appBar: AppBar(),
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              PageHeading(l10n.myBookings),
+              const SizedBox(height: 12),
               Form(
                 key: _form,
-                child: TextFormField(
-                  initialValue: _input,
-                  enabled: !pending,
-                  decoration: InputDecoration(labelText: l10n.phoneLabel),
-                  keyboardType: TextInputType.phone,
-                  autofillHints: const [AutofillHints.telephoneNumber],
-                  validator: (value) => BookingValidators.phone(l10n, value),
-                  onChanged: (value) {
-                    _input = value;
-                    if (_phone != null) setState(() => _phone = null);
-                  },
-                  onFieldSubmitted: (_) => _showBookings(),
+                child: LabeledField(
+                  label: l10n.phoneLabel,
+                  child: TextFormField(
+                    initialValue: _input,
+                    enabled: !pending,
+                    decoration: const InputDecoration(),
+                    keyboardType: TextInputType.phone,
+                    autofillHints: const [AutofillHints.telephoneNumber],
+                    validator: (value) => BookingValidators.phone(l10n, value),
+                    onChanged: (value) {
+                      _input = value;
+                      if (_phone != null) setState(() => _phone = null);
+                    },
+                    onFieldSubmitted: (_) => _showBookings(),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

@@ -45,7 +45,7 @@ void main() {
     );
 
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     // Read out without the pilgrim having to find it.
@@ -86,7 +86,7 @@ void main() {
     await fillForm(tester, seats: '3');
     api.failNext(FailurePoint.beforeServer);
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     final announced = tester.takeAnnouncements();
@@ -163,7 +163,7 @@ void main() {
       // Below the fold at this size: scroll to it, as a pilgrim would.
       await tester.ensureVisible(find.byKey(const Key('book-button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('book-button')));
+      await tapBook(tester, settle: false);
       await tester.pumpAndSettle();
       expect(find.text('Booking confirmed'), findsOneWidget);
       // Overflow would have been reported as a test failure already.

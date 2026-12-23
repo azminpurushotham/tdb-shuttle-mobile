@@ -25,9 +25,9 @@ Future<void> openTomorrowsSixAm(WidgetTester tester) async {
 }
 
 Future<void> fillForm(WidgetTester tester, {required String seats}) async {
-  await tester.enterText(find.byKey(const Key('name-field')), 'Anu Nair');
-  await tester.enterText(find.byKey(const Key('phone-field')), '9876543210');
-  await tester.enterText(find.byKey(const Key('seats-field')), seats);
+  await typeInto(tester, 'name-field', 'Anu Nair');
+  await typeInto(tester, 'phone-field', '9876543210');
+  await typeInto(tester, 'seats-field', seats);
 }
 
 void main() {
@@ -37,7 +37,7 @@ void main() {
     await openTomorrowsSixAm(tester);
 
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Booking confirmed'), findsOneWidget);
@@ -58,7 +58,7 @@ void main() {
     await openTomorrowsSixAm(tester);
 
     await fillForm(tester, seats: '11');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.text('Only 10 seats left.'), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
     await openTomorrowsSixAm(tester);
 
     await tester.enterText(find.byKey(const Key('phone-field')), '12345');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.text("Enter the pilgrim's name."), findsOneWidget);
@@ -109,7 +109,7 @@ void main() {
     await openTomorrowsSixAm(tester);
 
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(
@@ -118,7 +118,7 @@ void main() {
     );
     expect(find.text('2 of 40 seats left'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
     expect(find.text('Only 2 seats left.'), findsOneWidget);
   });
@@ -129,7 +129,7 @@ void main() {
     await openTomorrowsSixAm(tester);
 
     await fillForm(tester, seats: '3');
-    await tester.tap(find.byKey(const Key('book-button')));
+    await tapBook(tester, settle: false);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('booking-error')), findsOneWidget);

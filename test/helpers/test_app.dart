@@ -27,6 +27,7 @@ Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
   ShuttleApi? api,
   Map<String, Object> saved = const {},
+  DateTime Function()? clock,
   List<Override> overrides = const [],
   bool settle = true,
 }) async {
@@ -36,7 +37,7 @@ Future<SharedPreferences> pumpApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
-        clockProvider.overrideWithValue(testClock),
+        clockProvider.overrideWithValue(clock ?? testClock),
         shuttleApiProvider.overrideWithValue(api ?? instantApi()),
         ...overrides,
       ],
@@ -72,3 +73,31 @@ Future<void> chooseRoute(
     await tester.pump(const Duration(milliseconds: 500));
   }
 }
+
+/// Scrolls the Book button into view and taps it, as a pilgrim would.
+/// [settle] false leaves a slow request in flight.
+Future<void> tapBook(WidgetTester tester, {bool settle = true}) async {
+  final book = find.byKey(const Key('book-button'));
+  await tester.ensureVisible(book);
+  await tester.pump();
+  await tester.tap(book, warnIfMissed: false);
+  if (settle) await tester.pumpAndSettle();
+}
+
+/// Scrolls the widget with [key] into view, building it if the list has
+/// not yet (large fonts push form fields past the first screen).
+Future<Finder> scrollTo(WidgetTester tester, String key) async {
+  final target = find.byKey(Key(key));
+  await tester.scrollUntilVisible(
+    target,
+    100,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(target);
+  await tester.pump();
+  return target;
+}
+
+/// Scrolls the field with [key] into view and types [text] into it.
+Future<void> typeInto(WidgetTester tester, String key, String text) async =>
+    tester.enterText(await scrollTo(tester, key), text);

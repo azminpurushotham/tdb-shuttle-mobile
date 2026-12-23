@@ -10,6 +10,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/announce.dart';
 import '../../../../core/utils/ist.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../booking_validators.dart';
 import '../providers/booking_controller.dart';
@@ -74,11 +75,13 @@ class _BookingPageState extends ConsumerState<BookingPage> {
     });
     final booking = state.booking;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bookTitle)),
+      appBar: AppBar(),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            PageHeading(l10n.bookTitle),
+            const SizedBox(height: 12),
             _TripSummary(trip: booking?.trip ?? state.freshTrip ?? widget.trip),
             const SizedBox(height: 16),
             if (booking != null)
@@ -101,41 +104,47 @@ class _BookingPageState extends ConsumerState<BookingPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextFormField(
-            key: const Key('name-field'),
-            controller: _name,
-            enabled: !state.submitting,
-            decoration: InputDecoration(labelText: l10n.nameLabel),
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.name],
-            validator: (value) => BookingValidators.name(l10n, value),
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            key: const Key('phone-field'),
-            controller: _phone,
-            enabled: !state.submitting,
-            decoration: InputDecoration(
-              labelText: l10n.phoneLabel,
-              prefixText: '+91 ',
+          LabeledField(
+            label: l10n.nameLabel,
+            child: TextFormField(
+              key: const Key('name-field'),
+              controller: _name,
+              enabled: !state.submitting,
+              decoration: const InputDecoration(),
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.name],
+              validator: (value) => BookingValidators.name(l10n, value),
             ),
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            validator: (value) => BookingValidators.phone(l10n, value),
           ),
           const SizedBox(height: 16),
-          TextFormField(
-            key: const Key('seats-field'),
-            controller: _seats,
-            enabled: !state.submitting,
-            decoration: InputDecoration(labelText: l10n.seatsLabel),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            validator: (value) =>
-                BookingValidators.seats(l10n, value, trip.remainingSeats),
-            onFieldSubmitted: (_) => _submit(),
+          LabeledField(
+            label: l10n.phoneLabel,
+            child: TextFormField(
+              key: const Key('phone-field'),
+              controller: _phone,
+              enabled: !state.submitting,
+              decoration: const InputDecoration(prefixText: '+91 '),
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.telephoneNumber],
+              validator: (value) => BookingValidators.phone(l10n, value),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LabeledField(
+            label: l10n.seatsLabel,
+            child: TextFormField(
+              key: const Key('seats-field'),
+              controller: _seats,
+              enabled: !state.submitting,
+              decoration: const InputDecoration(),
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              validator: (value) =>
+                  BookingValidators.seats(l10n, value, trip.remainingSeats),
+              onFieldSubmitted: (_) => _submit(),
+            ),
           ),
           if (failure != null) ...[
             const SizedBox(height: 16),

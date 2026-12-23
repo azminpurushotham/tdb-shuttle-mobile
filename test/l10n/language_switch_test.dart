@@ -1,8 +1,21 @@
 import 'package:bookingapp/core/storage/preferences.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/test_app.dart';
+
+/// Fails if any visible text was cut off (ellipsis or max lines hit),
+/// which overflow checks alone do not catch.
+void expectNothingTruncated(WidgetTester tester, String screen) {
+  final cut = [
+    for (final element in find.byType(RichText).evaluate())
+      if (element.renderObject case final RenderParagraph paragraph
+          when paragraph.hasSize && paragraph.didExceedMaxLines)
+        paragraph.text.toPlainText(),
+  ];
+  expect(cut, isEmpty, reason: 'Truncated on $screen');
+}
 
 void main() {
   testWidgets('switch changes labels, buttons and dates, and is remembered', (
@@ -54,6 +67,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await pumpApp(tester, saved: {PrefKeys.locale: 'ml'});
+    expectNothingTruncated(tester, 'trips');
     await chooseRoute(tester, 'Nilakkal – Pamba');
     await tester.tap(find.byKey(const Key('date-2026-12-24')));
     await tester.pumpAndSettle();
@@ -64,12 +78,40 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
 
-    expect(find.text('തീർഥാടകന്റെ പേര്'), findsWidgets);
+    expectNothingTruncated(tester, 'booking form, top');
     // Malayalam date with the IST departure (CLDR keeps AM/PM for ml).
     expect(
       find.textContaining(RegExp(r'ഡിസം 24, വ്യാഴം · 6:00\sAM')),
       findsOneWidget,
     );
+    await scrollTo(tester, 'name-field');
+    expect(find.text('തീർഥാടകന്റെ പേര്'), findsWidgets);
+    expectNothingTruncated(tester, 'booking form, fields');
+    await scrollTo(tester, 'book-button');
+    expectNothingTruncated(tester, 'booking form, bottom');
+    expect(tester.takeException(), isNull);
+
+    // Book, then follow the confirmation to My bookings.
+    await typeInto(tester, 'name-field', 'Anu');
+    await typeInto(tester, 'phone-field', '9876543210');
+    await typeInto(tester, 'seats-field', '3');
+    await tester.ensureVisible(find.byKey(const Key('book-button')));
+    await tester.pumpAndSettle();
+    await tapBook(tester, settle: false);
+    await tester.pumpAndSettle();
+    expect(find.text('ബുക്കിങ് സ്ഥിരീകരിച്ചു'), findsOneWidget);
+    expectNothingTruncated(tester, 'confirmation');
+
+    final myBookings = find.widgetWithText(
+      OutlinedButton,
+      'എന്റെ ബുക്കിങ്ങുകൾ',
+    );
+    await tester.ensureVisible(myBookings);
+    await tester.pumpAndSettle();
+    await tester.tap(myBookings);
+    await tester.pumpAndSettle();
+    expect(find.text('സ്ഥിരീകരിച്ചു'), findsOneWidget);
+    expectNothingTruncated(tester, 'my bookings');
     expect(tester.takeException(), isNull);
   });
 }
