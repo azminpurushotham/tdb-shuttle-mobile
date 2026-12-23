@@ -38,6 +38,22 @@ void main() {
     expect(find.textContaining(RegExp(r'^7:30\sPM$')), findsOneWidget);
   });
 
+  testWidgets('language and My bookings stay usable when routes fail', (
+    tester,
+  ) async {
+    final api = instantApi()..failureRate = 1;
+    await pumpApp(tester, api: api);
+
+    expect(find.text('Something went wrong'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('language-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('എന്റെ ബുക്കിങ്ങുകൾ'), findsOneWidget);
+
+    await tester.tap(find.text('എന്റെ ബുക്കിങ്ങുകൾ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ബുക്കിങ്ങുകൾ കാണുക'), findsOneWidget);
+  });
+
   testWidgets('shows an empty state for a day without buses', (tester) async {
     await pumpApp(tester, api: _NoTripsApi());
     await chooseRoute(tester, 'Chengannur – Pamba');

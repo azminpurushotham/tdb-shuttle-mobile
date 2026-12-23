@@ -7,6 +7,7 @@ import '../../../../core/providers/core_providers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/deep_links.dart';
 import '../../../../core/utils/ist.dart';
+import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/language_button.dart';
 import '../../../../core/widgets/status_views.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -65,46 +66,50 @@ class _TripsPageState extends ConsumerState<TripsPage> {
         if (!didPop) controller.back();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.appTitle)),
-        body: routes.when(
-          loading: () => const LoadingView(),
-          error: (error, _) => Center(
-            child: ErrorView(
-              failure: _asFailure(error),
-              onRetry: () => ref.invalidate(routesProvider),
+        appBar: titleBar(context, l10n.appTitle),
+        body: ListView(
+          children: [
+            // Outside routes.when, so the language and My bookings stay
+            // reachable while routes load or fail. In the page, not the app
+            // bar, so they wrap at large font sizes.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: [
+                  const LanguageButton(),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push(AppRoutes.bookings),
+                    icon: const Icon(Icons.confirmation_number_outlined),
+                    label: Text(l10n.myBookings),
+                  ),
+                ],
+              ),
             ),
-          ),
-          data: (routes) => ListView(
-            children: [
-              // In the page, not the app bar, so they wrap at large sizes.
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.end,
-                  children: [
-                    const LanguageButton(),
-                    OutlinedButton.icon(
-                      onPressed: () => context.push(AppRoutes.bookings),
-                      icon: const Icon(Icons.confirmation_number_outlined),
-                      label: Text(l10n.myBookings),
-                    ),
-                  ],
+            ...routes.when(
+              loading: () => const [LoadingView()],
+              error: (error, _) => [
+                ErrorView(
+                  failure: _asFailure(error),
+                  onRetry: () => ref.invalidate(routesProvider),
                 ),
-              ),
-              SelectionBar(
-                routes: routes,
-                routeId: selection.routeId,
-                dates: ref.watch(selectableDatesProvider),
-                date: selection.date,
-                onRoute: controller.selectRoute,
-                onDate: controller.selectDate,
-              ),
-              const Divider(height: 24),
-              _TripList(selection: selection),
-            ],
-          ),
+              ],
+              data: (routes) => [
+                SelectionBar(
+                  routes: routes,
+                  routeId: selection.routeId,
+                  dates: ref.watch(selectableDatesProvider),
+                  date: selection.date,
+                  onRoute: controller.selectRoute,
+                  onDate: controller.selectDate,
+                ),
+                const Divider(height: 24),
+                _TripList(selection: selection),
+              ],
+            ),
+          ],
         ),
       ),
     );
