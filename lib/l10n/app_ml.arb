@@ -54,5 +54,6 @@
   "switchLanguage": "ഭാഷ ഇംഗ്ലീഷിലേക്ക് മാറ്റുക",
   "bookingConfirmedAnnouncement": "{seats, plural, =1{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, 1 സീറ്റ്.} other{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, {seats} സീറ്റുകൾ.}}",
   "bookingCancelledAnnouncement": "ബുക്കിങ് {id} റദ്ദാക്കി.",
-  "dateChipSemantics": "{label}, {date}"
+  "dateChipSemantics": "{label}, {date}",
+  "statusUnverified": "നില സ്ഥിരീകരിച്ചിട്ടില്ല"
 }

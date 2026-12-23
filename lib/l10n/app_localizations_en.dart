@@ -222,4 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateChipSemantics(String label, String date) {
     return '$label, $date';
   }
+
+  @override
+  String get statusUnverified => 'Status not confirmed';
 }

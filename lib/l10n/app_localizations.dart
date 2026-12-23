@@ -427,6 +427,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{label}, {date}'**
   String dateChipSemantics(String label, String date);
+
+  /// No description provided for @statusUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Status not confirmed'**
+  String get statusUnverified;
 }
 
 class _AppLocalizationsDelegate

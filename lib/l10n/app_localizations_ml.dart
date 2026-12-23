@@ -223,4 +223,7 @@ class AppLocalizationsMl extends AppLocalizations {
   String dateChipSemantics(String label, String date) {
     return '$label, $date';
   }
+
+  @override
+  String get statusUnverified => 'നില സ്ഥിരീകരിച്ചിട്ടില്ല';
 }

@@ -93,5 +93,6 @@
       "label": {"type": "String"},
       "date": {"type": "String"}
     }
-  }
+  },
+  "statusUnverified": "Status not confirmed"
 }
