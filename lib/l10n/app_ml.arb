@@ -49,5 +49,10 @@
   "errorTripNotFound": "ഈ ബസ് ഇനി സമയപ്പട്ടികയിലില്ല.",
   "errorInvalidRequest": "വിവരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
   "tripNotBookable": "ഈ ബസിൽ സീറ്റ് ബുക്ക് ചെയ്യാനാവില്ല.",
-  "bookingRetryHint": "നൽകിയ വിവരങ്ങൾ ഇവിടെയുണ്ട്. വീണ്ടും ശ്രമിക്കാൻ ‘ബുക്ക് ചെയ്യുക’ അമർത്തുക. രണ്ടുതവണ ബുക്ക് ആവില്ല."
+  "bookingRetryHint": "നൽകിയ വിവരങ്ങൾ ഇവിടെയുണ്ട്. വീണ്ടും ശ്രമിക്കാൻ ‘ബുക്ക് ചെയ്യുക’ അമർത്തുക. രണ്ടുതവണ ബുക്ക് ആവില്ല.",
+  "otherLanguageName": "English",
+  "switchLanguage": "ഭാഷ ഇംഗ്ലീഷിലേക്ക് മാറ്റുക",
+  "bookingConfirmedAnnouncement": "{seats, plural, =1{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, 1 സീറ്റ്.} other{ബുക്കിങ് സ്ഥിരീകരിച്ചു. ബുക്കിങ് {id}, {seats} സീറ്റുകൾ.}}",
+  "bookingCancelledAnnouncement": "ബുക്കിങ് {id} റദ്ദാക്കി.",
+  "dateChipSemantics": "{label}, {date}"
 }
