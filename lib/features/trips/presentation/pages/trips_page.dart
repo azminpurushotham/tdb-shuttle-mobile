@@ -1,0 +1,98 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/error/failures.dart';
+import '../../../../core/providers/core_providers.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/utils/ist.dart';
+import '../../../../core/widgets/status_views.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../providers/trips_providers.dart';
+import '../widgets/selection_bar.dart';
+import '../widgets/trip_tile.dart';
+
+class TripsPage extends ConsumerWidget {
+  const TripsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final routes = ref.watch(routesProvider);
+    final selection = ref.watch(tripSelectionProvider);
+    final controller = ref.read(tripSelectionProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: routes.when(
+        loading: () => const LoadingView(),
+        error: (error, _) => Center(
+          child: ErrorView(
+            failure: _asFailure(error),
+            onRetry: () => ref.invalidate(routesProvider),
+          ),
+        ),
+        data: (routes) => ListView(
+          children: [
+            SelectionBar(
+              routes: routes,
+              routeId: selection.routeId,
+              dates: ref.watch(selectableDatesProvider),
+              date: selection.date,
+              onRoute: controller.selectRoute,
+              onDate: controller.selectDate,
+            ),
+            const Divider(height: 24),
+            _TripList(selection: selection),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TripList extends ConsumerWidget {
+  const _TripList({required this.selection});
+
+  final TripSelection selection;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final routeId = selection.routeId;
+    if (routeId == null) {
+      return EmptyView(title: l10n.chooseRoutePrompt, icon: Icons.alt_route);
+    }
+    final key = (routeId: routeId, date: selection.date);
+    final trips = ref.watch(tripsProvider(key));
+    final now = ref.watch(clockProvider)();
+    return trips.when(
+      skipLoadingOnRefresh: false,
+      loading: () => const LoadingView(),
+      error: (error, _) => ErrorView(
+        failure: _asFailure(error),
+        onRetry: () => ref.invalidate(tripsProvider(key)),
+      ),
+      data: (trips) {
+        if (trips.isEmpty) {
+          return EmptyView(title: l10n.noTrips, message: l10n.noTripsHint);
+        }
+        return Column(
+          key: ValueKey('trips-$routeId-${Ist.isoDate(selection.date)}'),
+          children: [
+            for (final trip in trips)
+              TripTile(
+                trip: trip,
+                now: now,
+                onBook: () => context.push(AppRoutes.book, extra: trip),
+              ),
+            const SizedBox(height: 16),
+          ],
+        );
+      },
+    );
+  }
+}
+
+Failure _asFailure(Object error) =>
+    error is Failure ? error : ServerFailure(error.toString());
