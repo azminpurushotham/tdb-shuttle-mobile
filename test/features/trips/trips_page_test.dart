@@ -17,10 +17,7 @@ void main() {
   testWidgets('shows loading, then trips with times and seats', (tester) async {
     final api = _GatedApi();
     await pumpApp(tester, api: api);
-    await tester.tap(find.byKey(const Key('route-picker')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Chengannur – Pamba').last);
-    await tester.pump(const Duration(milliseconds: 500));
+    await chooseRoute(tester, 'Chengannur – Pamba', settle: false);
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     api.gate.complete();
