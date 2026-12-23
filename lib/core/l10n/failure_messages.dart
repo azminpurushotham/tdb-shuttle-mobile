@@ -10,6 +10,10 @@ String failureMessage(AppLocalizations l10n, Failure failure) {
     ServerFailure(code: ApiException.notEnoughSeats) =>
       l10n.errorNotEnoughSeats,
     ServerFailure(code: ApiException.tripNotFound) => l10n.errorTripNotFound,
+    ServerFailure(code: ApiException.alreadyCancelled) =>
+      l10n.errorAlreadyCancelled,
+    ServerFailure(code: ApiException.bookingNotFound) =>
+      l10n.errorBookingNotFound,
     ServerFailure() => l10n.errorInvalidRequest,
   };
 }

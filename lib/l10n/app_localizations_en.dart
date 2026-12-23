@@ -121,6 +121,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get myBookings => 'My bookings';
+
+  @override
+  String get showBookings => 'Show bookings';
+
+  @override
+  String get noBookings => 'No bookings for this number.';
+
+  @override
+  String get confirmed => 'Confirmed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get cancelBooking => 'Cancel booking';
+
+  @override
+  String get keepBooking => 'Keep booking';
+
+  @override
+  String cancelPrompt(String id) {
+    return 'Cancel booking $id and release the seats?';
+  }
+
+  @override
+  String get cancelPending => 'Waiting for confirmation…';
+
+  @override
+  String cancelFailed(String reason) {
+    return 'Cancellation failed. $reason';
+  }
+
+  @override
+  String get cannotCancelDeparted =>
+      'This bus has departed. The booking cannot be cancelled.';
+
+  @override
+  String get errorAlreadyCancelled =>
+      'This booking was already cancelled. Refresh your bookings.';
+
+  @override
+  String get errorBookingNotFound =>
+      'Booking not found. Refresh your bookings.';
+
+  @override
   String get done => 'Done';
 
   @override
