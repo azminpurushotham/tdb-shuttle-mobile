@@ -78,7 +78,8 @@ class TripSelectionController extends Notifier<TripSelection> {
 
   void _change(TripSelection next) {
     if (next == state) return;
-    _history.add(state);
+    // "No route chosen yet" is not worth going back to.
+    if (state.routeId != null) _history.add(state);
     if (_history.length > _maxHistory) _history.removeAt(0);
     _apply(next);
   }

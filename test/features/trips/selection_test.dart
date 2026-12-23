@@ -77,9 +77,10 @@ void main() {
     expect(chipSelected(tester, '2026-12-23'), isTrue);
     expect(find.text('Chengannur – Pamba'), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
+    // Nothing left to undo: the empty first-launch state is not restored.
+    expect(await tester.binding.handlePopRoute(), isFalse);
     await tester.pumpAndSettle();
-    expect(find.text('Choose a route to see buses.'), findsOneWidget);
+    expect(find.text('Chengannur – Pamba'), findsOneWidget);
   });
 
   testWidgets('back from booking returns to the same selection', (
