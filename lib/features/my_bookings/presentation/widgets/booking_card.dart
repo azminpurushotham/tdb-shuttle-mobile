@@ -120,7 +120,7 @@ class BookingCard extends ConsumerWidget {
             // A guessed status is checked, not acted on: no Cancel here.
             if (row.unverified)
               OutlinedButton(
-                onPressed: () => _verify(context, ref),
+                onPressed: row.pending ? null : () => _verify(context, ref),
                 child: Text(l10n.checkStatus),
               )
             else if (!cancelled)

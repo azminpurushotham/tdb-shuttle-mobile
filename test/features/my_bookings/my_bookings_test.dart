@@ -35,6 +35,9 @@ class _GatedApi extends MockShuttleApi {
 class _BlindApi extends _GatedApi {
   var blind = false;
 
+  /// When set, getBookings waits for it (a slow status check).
+  Completer<void>? holdBookings;
+
   @override
   Future<Booking> cancelBooking(String bookingId) {
     if (blind) failNext(FailurePoint.afterServer);
@@ -42,8 +45,9 @@ class _BlindApi extends _GatedApi {
   }
 
   @override
-  Future<List<Booking>> getBookings(String phone) {
+  Future<List<Booking>> getBookings(String phone) async {
     if (blind) throw const ApiUnavailableException();
+    await holdBookings?.future;
     return super.getBookings(phone);
   }
 }
@@ -234,6 +238,39 @@ void main() {
       expect(server!.single.status, BookingStatus.cancelled);
     },
   );
+
+  testWidgets('a status check blocks reloading until it answers', (
+    tester,
+  ) async {
+    final api = _BlindApi();
+    await _open(tester, api);
+    api.blind = true;
+    await _confirm(tester);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    api
+      ..blind = false
+      ..holdBookings = Completer<void>();
+    await tester.tap(find.text('Check status'));
+    await tester.pump();
+    // While it checks: no second check and no reload of the list.
+    final showBookings = find.widgetWithText(FilledButton, 'Show bookings');
+    expect(tester.widget<FilledButton>(showBookings).onPressed, isNull);
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Check status'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    api.holdBookings!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('cancel on an unverified row asks the server first', (
     tester,

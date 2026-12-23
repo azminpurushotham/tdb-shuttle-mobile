@@ -148,27 +148,39 @@ class MyBookingsController
   /// Re-reads [id] from the server and shows what it says, clearing an
   /// unverified status. Without an answer the row stays unverified.
   Future<CancelOutcome> verify(String id) async {
-    final server = await _serverCopy(id);
-    if (server == null) {
+    final row = _row(id);
+    if (row == null || row.pending) return const CancelSkipped();
+    // Pending blocks Show bookings and back while the check runs, so the
+    // list it writes into cannot be swapped out from under it.
+    final link = ref.keepAlive();
+    try {
       _replace(
-        BookingRow(
-          _row(id).booking,
-          unverified: true,
-          failure: const NetworkFailure(cancelOutcomeUnknown),
-        ),
+        BookingRow(row.booking, unverified: row.unverified, pending: true),
       );
-      return const CancelUnknown();
+      final server = await _serverCopy(id);
+      if (server == null) {
+        _replace(
+          BookingRow(
+            row.booking,
+            unverified: true,
+            failure: const NetworkFailure(cancelOutcomeUnknown),
+          ),
+        );
+        return const CancelUnknown();
+      }
+      _replace(BookingRow(server));
+      if (server.status == BookingStatus.cancelled) {
+        ref.invalidate(tripsProvider);
+        return const Cancelled();
+      }
+      return StillConfirmed(server);
+    } finally {
+      link.close();
     }
-    _replace(BookingRow(server));
-    if (server.status == BookingStatus.cancelled) {
-      ref.invalidate(tripsProvider);
-      return const Cancelled();
-    }
-    return StillConfirmed(server);
   }
 
-  BookingRow _row(String id) =>
-      state.requireValue.firstWhere((row) => row.booking.id == id);
+  BookingRow? _row(String id) =>
+      state.valueOrNull?.where((row) => row.booking.id == id).firstOrNull;
 
   /// The booking as the server has it now, or null when it cannot say.
   Future<Booking?> _serverCopy(String id) async {
@@ -180,9 +192,15 @@ class MyBookingsController
   }
 
   // Other rows may have changed while this cancellation was pending.
+  /// Swaps in [updated]. Does nothing if the list was reloaded or no
+  /// longer has that booking: the fresh list already shows the truth.
   void _replace(BookingRow updated) {
+    final rows = state.valueOrNull;
+    if (rows == null || !rows.any((r) => r.booking.id == updated.booking.id)) {
+      return;
+    }
     state = AsyncData([
-      for (final row in state.requireValue)
+      for (final row in rows)
         if (row.booking.id == updated.booking.id) updated else row,
     ]);
   }
