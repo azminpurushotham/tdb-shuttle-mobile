@@ -1,0 +1,36 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../api/models.dart';
+import '../../features/booking/presentation/pages/booking_page.dart';
+import '../../features/trips/presentation/pages/trips_page.dart';
+
+abstract final class AppRoutes {
+  static const trips = '/trips';
+  static const book = '/trips/book';
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: AppRoutes.trips,
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => AppRoutes.trips),
+      GoRoute(
+        path: AppRoutes.trips,
+        builder: (_, _) => const TripsPage(),
+        routes: [
+          GoRoute(
+            path: 'book',
+            // The trip is handed over in memory; without it (e.g. a cold
+            // start on this location) go back to the list.
+            redirect: (_, state) =>
+                state.extra is Trip ? null : AppRoutes.trips,
+            builder: (_, state) => BookingPage(trip: state.extra! as Trip),
+          ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
