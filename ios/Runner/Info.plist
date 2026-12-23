@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Bookingapp</string>
+	<string>TDB Shuttle</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -65,6 +65,26 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<!-- tdbshuttle://trips?route=NLK-PMB&amp;date=2026-12-27 -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.booking.bookingapp</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>tdbshuttle</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Languages the app is translated into (lib/l10n). -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ml</string>
 	</array>
 </dict>
 </plist>
