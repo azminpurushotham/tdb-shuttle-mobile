@@ -51,6 +51,21 @@ adb shell am start -W -a android.intent.action.VIEW \
 
 The `\&` keeps the device shell from splitting the command at `&`.
 
+## iOS
+
+The iOS project is in `ios/` (bundle id `com.booking.bookingapp`, display name TDB
+Shuttle). It needs a Mac with Xcode:
+
+```bash
+open -a Simulator
+flutter run -d "iPhone 16"     # any simulator from `flutter devices`
+xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
+```
+
+Without a Mac, the **CI** GitHub Actions workflow (`.github/workflows/ci.yml`) compiles
+it for the simulator on every PR and push to `main`, next to format, analyze and tests on
+Linux. That proves it builds; it does not run it.
+
 ## Pull requests
 
 | Problem | PR |
@@ -61,6 +76,7 @@ The `\&` keeps the device shell from splitting the command at `&`.
 | P4: My bookings and cancellation | [#3](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/3) |
 | P5: Accessibility and Malayalam | [#5](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/5) |
 | P5 follow-up: unverified cancellations, screen names | [#6](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/6) |
+| iOS support (bonus) | [#7](https://github.com/azminpurushotham/tdb-shuttle-mobile/pull/7) |
 
 P4 was opened (#3) before P3 (#4) because the two were built in parallel. They were merged in
 order: P3 first, then P4 after `main` was merged into it.
