@@ -28,6 +28,11 @@ void main() {
 
     await openTomorrowsSixAm(tester);
     await expectAccessible(tester);
+    // The in-page heading names the screen, as an app bar title would.
+    expect(
+      tester.getSemantics(find.text('Book seats')),
+      isSemantics(isHeader: true, namesRoute: true, label: 'Book seats'),
+    );
 
     // Every form field is a labelled text field.
     for (final label in ['Pilgrim name', 'Mobile number', 'Number of seats']) {

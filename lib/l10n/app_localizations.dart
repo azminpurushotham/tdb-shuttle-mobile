@@ -433,6 +433,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status not confirmed'**
   String get statusUnverified;
+
+  /// No description provided for @checkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check status'**
+  String get checkStatus;
+
+  /// No description provided for @bookingStillConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {id} is still confirmed.'**
+  String bookingStillConfirmed(String id);
 }
 
 class _AppLocalizationsDelegate

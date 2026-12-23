@@ -4,6 +4,8 @@ import 'package:bookingapp/api/api_exceptions.dart';
 import 'package:bookingapp/api/mock_shuttle_api.dart';
 import 'package:bookingapp/api/models.dart';
 import 'package:bookingapp/core/utils/ist.dart';
+import 'package:bookingapp/features/my_bookings/presentation/providers/my_bookings_controller.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +35,9 @@ class _GatedApi extends MockShuttleApi {
 class _BlindApi extends _GatedApi {
   var blind = false;
 
+  /// When set, getBookings waits for it (a slow status check).
+  Completer<void>? holdBookings;
+
   @override
   Future<Booking> cancelBooking(String bookingId) {
     if (blind) failNext(FailurePoint.afterServer);
@@ -40,8 +45,9 @@ class _BlindApi extends _GatedApi {
   }
 
   @override
-  Future<List<Booking>> getBookings(String phone) {
+  Future<List<Booking>> getBookings(String phone) async {
     if (blind) throw const ApiUnavailableException();
+    await holdBookings?.future;
     return super.getBookings(phone);
   }
 }
@@ -56,6 +62,7 @@ Future<void> _open(
   WidgetTester tester,
   MockShuttleApi api, {
   String day = '24',
+  DateTime Function()? clock,
 }) async {
   await tester.runAsync(
     () => api.createBooking(
@@ -67,7 +74,7 @@ Future<void> _open(
       ),
     ),
   );
-  await pumpApp(tester, api: api);
+  await pumpApp(tester, api: api, clock: clock);
   await tester.tap(find.text('My bookings'));
   await tester.pumpAndSettle();
   await _lookup(tester, '+91 98765-43210');
@@ -195,6 +202,102 @@ void main() {
     final spoken = tester.takeAnnouncements().map((a) => a.message);
     expect(spoken, hasLength(1));
     expect(spoken.single, startsWith('We could not confirm'));
+  });
+
+  testWidgets(
+    'unverified cancel is checked, not retried, even after departure',
+    (tester) async {
+      var now = testNow;
+      final api = _BlindApi();
+      await _open(tester, api, clock: () => now);
+      api.blind = true;
+      await _confirm(tester);
+      api.gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Status not confirmed'), findsOneWidget);
+      tester.takeAnnouncements();
+
+      // A guessed status offers a check, not another cancel.
+      expect(find.text('Cancel booking'), findsNothing);
+      expect(find.text('Check status'), findsOneWidget);
+
+      // Connection back; the bus has left meanwhile (06:00 IST on the 24th).
+      api.blind = false;
+      now = DateTime.utc(2026, 12, 24, 1);
+      await tester.tap(find.text('Check status'));
+      await tester.pumpAndSettle();
+
+      // The server cancelled it: shown as Cancelled, never back to Confirmed.
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Confirmed'), findsNothing);
+      expect(
+        tester.takeAnnouncements().map((a) => a.message),
+        contains('Booking BK-00001 cancelled.'),
+      );
+      final server = await tester.runAsync(() => api.getBookings('9876543210'));
+      expect(server!.single.status, BookingStatus.cancelled);
+    },
+  );
+
+  testWidgets('a status check blocks reloading until it answers', (
+    tester,
+  ) async {
+    final api = _BlindApi();
+    await _open(tester, api);
+    api.blind = true;
+    await _confirm(tester);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    api
+      ..blind = false
+      ..holdBookings = Completer<void>();
+    await tester.tap(find.text('Check status'));
+    await tester.pump();
+    // While it checks: no second check and no reload of the list.
+    final showBookings = find.widgetWithText(FilledButton, 'Show bookings');
+    expect(tester.widget<FilledButton>(showBookings).onPressed, isNull);
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Check status'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    api.holdBookings!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cancel on an unverified row asks the server first', (
+    tester,
+  ) async {
+    var now = testNow;
+    final api = _BlindApi();
+    await _open(tester, api, clock: () => now);
+    api.blind = true;
+    await _confirm(tester);
+    api.gate.complete();
+    await tester.pumpAndSettle();
+
+    // Even if something calls cancel() directly after departure, the
+    // server's answer wins over the departure refusal.
+    api.blind = false;
+    now = DateTime.utc(2026, 12, 24, 1);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('Status not confirmed')),
+    );
+    final outcome = await tester.runAsync(
+      () => container
+          .read(myBookingsProvider('9876543210').notifier)
+          .cancel('BK-00001'),
+    );
+    await tester.pumpAndSettle();
+    expect(outcome, isA<Cancelled>());
+    expect(find.text('Cancelled'), findsOneWidget);
   });
 
   testWidgets('bus departing while the dialog is open is not "cancelled"', (

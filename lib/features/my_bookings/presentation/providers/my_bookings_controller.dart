@@ -49,6 +49,13 @@ class CancelRefused extends CancelOutcome {
   final Failure failure;
 }
 
+/// A check found the booking still confirmed on the server.
+class StillConfirmed extends CancelOutcome {
+  const StillConfirmed(this.booking);
+
+  final Booking booking;
+}
+
 /// No answer and no way to check: the outcome is not known.
 class CancelUnknown extends CancelOutcome {
   const CancelUnknown();
@@ -74,7 +81,14 @@ class MyBookingsController
         row.booking.status == BookingStatus.cancelled) {
       return const CancelSkipped();
     }
-    final original = row.booking;
+    var original = row.booking;
+    // The status on screen is a guess after an unanswered cancel: ask the
+    // server first, never act on (or overwrite) the guess.
+    if (row.unverified) {
+      final checked = await verify(id);
+      if (checked is! StillConfirmed) return checked;
+      original = checked.booking;
+    }
     // The bus may have left while the confirmation dialog was open.
     if (original.trip.hasDeparted(ref.read(clockProvider)())) {
       const failure = ServerFailure(
@@ -131,6 +145,43 @@ class MyBookingsController
     }
   }
 
+  /// Re-reads [id] from the server and shows what it says, clearing an
+  /// unverified status. Without an answer the row stays unverified.
+  Future<CancelOutcome> verify(String id) async {
+    final row = _row(id);
+    if (row == null || row.pending) return const CancelSkipped();
+    // Pending blocks Show bookings and back while the check runs, so the
+    // list it writes into cannot be swapped out from under it.
+    final link = ref.keepAlive();
+    try {
+      _replace(
+        BookingRow(row.booking, unverified: row.unverified, pending: true),
+      );
+      final server = await _serverCopy(id);
+      if (server == null) {
+        _replace(
+          BookingRow(
+            row.booking,
+            unverified: true,
+            failure: const NetworkFailure(cancelOutcomeUnknown),
+          ),
+        );
+        return const CancelUnknown();
+      }
+      _replace(BookingRow(server));
+      if (server.status == BookingStatus.cancelled) {
+        ref.invalidate(tripsProvider);
+        return const Cancelled();
+      }
+      return StillConfirmed(server);
+    } finally {
+      link.close();
+    }
+  }
+
+  BookingRow? _row(String id) =>
+      state.valueOrNull?.where((row) => row.booking.id == id).firstOrNull;
+
   /// The booking as the server has it now, or null when it cannot say.
   Future<Booking?> _serverCopy(String id) async {
     final result = await ref.read(myBookingsRepositoryProvider).bookings(arg);
@@ -141,9 +192,15 @@ class MyBookingsController
   }
 
   // Other rows may have changed while this cancellation was pending.
+  /// Swaps in [updated]. Does nothing if the list was reloaded or no
+  /// longer has that booking: the fresh list already shows the truth.
   void _replace(BookingRow updated) {
+    final rows = state.valueOrNull;
+    if (rows == null || !rows.any((r) => r.booking.id == updated.booking.id)) {
+      return;
+    }
     state = AsyncData([
-      for (final row in state.requireValue)
+      for (final row in rows)
         if (row.booking.id == updated.booking.id) updated else row,
     ]);
   }

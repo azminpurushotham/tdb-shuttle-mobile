@@ -94,5 +94,10 @@
       "date": {"type": "String"}
     }
   },
-  "statusUnverified": "Status not confirmed"
+  "statusUnverified": "Status not confirmed",
+  "checkStatus": "Check status",
+  "bookingStillConfirmed": "Booking {id} is still confirmed.",
+  "@bookingStillConfirmed": {
+    "placeholders": {"id": {"type": "String"}}
+  }
 }
