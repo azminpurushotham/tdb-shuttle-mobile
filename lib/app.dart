@@ -1,5 +1,3 @@
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,11 +17,10 @@ class ShuttleApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       routerConfig: ref.watch(routerProvider),
       // The generated list points at the SDK's deprecated Material copy;
-      // this app uses package:material_ui's.
+      // material_ui's plural list adds Material, Cupertino and Widgets.
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
     );
