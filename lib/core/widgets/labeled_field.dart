@@ -48,6 +48,8 @@ class PageHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       header: true,
+      // Names the screen for TalkBack, as an app bar title would.
+      namesRoute: true,
       child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
     );
   }
