@@ -15,6 +15,7 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: const InputDecorationTheme(
         border: OutlineInputBorder(),
+        errorMaxLines: 8,
       ),
     );
   }

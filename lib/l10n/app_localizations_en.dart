@@ -82,13 +82,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameRequired => 'Enter the pilgrim\'s name.';
 
   @override
-  String get nameInvalid => 'Use letters only, at least 2.';
+  String get nameInvalid =>
+      'Enter a name with at least 2 letters and up to 60 characters.';
 
   @override
   String get phoneInvalid => 'Enter a 10-digit Indian mobile number.';
 
   @override
-  String get seatsInvalid => 'Enter at least 1 seat.';
+  String get seatsInvalid => 'Enter 1 or more seats without leading zeros.';
 
   @override
   String seatsTooManyLeft(int count) {
